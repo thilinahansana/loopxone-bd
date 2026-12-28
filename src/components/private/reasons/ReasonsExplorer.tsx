@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Eye, Heart, Search, Shuffle, Sparkles, Sun, X } from "lucide-react";
+import { ArrowRight, Eye, Heart, Search, Shuffle, Sparkles, Sun, X } from "@/components/ui/icons";
 import { toggleFavoriteReason } from "@/app/private/actions";
+import { AsciiScene } from "@/components/ascii/AsciiScene";
+import { Decode } from "@/components/ascii/Decode";
 import { Ornament } from "@/components/ui/Ornament";
 import { ReasonCard } from "@/components/private/reasons/ReasonCard";
 import { REASON_CATEGORIES, REASON_CATEGORY_LABELS, type ReasonCategory } from "@/lib/store/types";
@@ -106,15 +108,16 @@ export function ReasonsExplorer({ initial }: { initial: Reason[] }) {
   const spot = spotlight ? reasons.find((r) => r.number === spotlight.number) : undefined;
   const dailyReason = daily ? reasons.find((r) => r.number === daily) : undefined;
   const chip = (active: boolean) =>
-    `inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${
+    `inline-flex min-h-9 shrink-0 items-center gap-1.5 border px-3.5 text-xs font-semibold transition ${
       active ? "border-gold bg-gold text-burgundy" : "border-white/10 text-ivory/65 hover:border-gold/40 hover:text-ivory"
     }`;
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
       <header className="text-center">
-        <p className="text-[0.7rem] font-semibold tracking-[0.38em] text-gold uppercase">Chapter IV</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl">365 Reasons I Love You</h1>
+        <AsciiScene name="sunflower" className="mb-6 h-72 sm:h-[26rem]" />
+        <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter IV</p>
+        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>365 Reasons I Love You</Decode></h1>
         <Ornament className="mt-6" symbol="heart" />
         <p className="mx-auto mt-6 max-w-lg font-serif text-lg text-ivory/70 italic">
           One for every day of your new year. You’ve opened {revealed.size} of {reasons.length}.
@@ -123,20 +126,20 @@ export function ReasonsExplorer({ initial }: { initial: Reason[] }) {
 
       <div className="mt-10 flex flex-wrap justify-center gap-3">
         {dailyReason && (
-          <button type="button" onClick={() => openSpotlight(dailyReason.number, "Today’s reason")} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-6 text-xs font-bold tracking-[0.2em] text-burgundy uppercase">
+          <button type="button" onClick={() => openSpotlight(dailyReason.number, "Today’s reason")} className="inline-flex min-h-12 items-center gap-2 bg-gold px-6 text-xs font-bold tracking-[0.06em] text-burgundy uppercase">
             <Sun className="size-4" aria-hidden /> Today’s reason
           </button>
         )}
-        <button type="button" onClick={nextUnread} disabled={revealed.size >= reasons.length} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/40 px-6 text-xs font-semibold tracking-[0.2em] text-ivory uppercase transition hover:bg-gold/10 disabled:opacity-40">
+        <button type="button" onClick={nextUnread} disabled={revealed.size >= reasons.length} className="inline-flex min-h-12 items-center gap-2 border border-gold/40 px-6 text-xs font-semibold tracking-[0.06em] text-ivory uppercase transition hover:bg-gold/10 disabled:opacity-40">
           <Eye className="size-4" aria-hidden /> Reveal the next one
         </button>
-        <button type="button" onClick={random} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/40 px-6 text-xs font-semibold tracking-[0.2em] text-ivory uppercase transition hover:bg-gold/10">
+        <button type="button" onClick={random} className="inline-flex min-h-12 items-center gap-2 border border-gold/40 px-6 text-xs font-semibold tracking-[0.06em] text-ivory uppercase transition hover:bg-gold/10">
           <Shuffle className="size-4" aria-hidden /> Random reason
         </button>
       </div>
 
       <div className="mt-10 flex flex-col gap-4">
-        <div className="glass-dark mx-auto flex w-full max-w-md items-center gap-2 rounded-full py-1 pr-2 pl-4">
+        <div className="glass-dark mx-auto flex w-full max-w-md items-center gap-2 py-1 pr-2 pl-4">
           <Search className="size-4 text-gold/70" aria-hidden />
           <label htmlFor="reason-search" className="sr-only">Search reasons</label>
           <input
@@ -190,14 +193,14 @@ export function ReasonsExplorer({ initial }: { initial: Reason[] }) {
 
       {filtered.length > limit && (
         <div className="mt-8 flex justify-center">
-          <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/30 px-7 text-xs font-semibold tracking-[0.2em] text-ivory uppercase hover:bg-gold/10">
+          <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="inline-flex min-h-12 items-center gap-2 border border-gold/30 px-7 text-xs font-semibold tracking-[0.06em] text-ivory uppercase hover:bg-gold/10">
             <Sparkles className="size-4" aria-hidden /> Show more reasons
           </button>
         </div>
       )}
 
       <div className="mt-14 flex justify-center">
-        <Link href="/private/treasure-hunt" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/40 px-8 text-xs font-semibold tracking-[0.24em] text-ivory uppercase transition hover:bg-gold/10">
+        <Link href="/private/treasure-hunt" className="inline-flex min-h-12 items-center gap-2 border border-gold/40 px-8 text-xs font-semibold tracking-[0.06em] text-ivory uppercase transition hover:bg-gold/10">
           Next: The Treasure Hunt <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
@@ -212,7 +215,7 @@ export function ReasonsExplorer({ initial }: { initial: Reason[] }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSpotlight(null)}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0d0709]/90 p-5 backdrop-blur-md"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0d0709]/90 p-5"
           >
             <motion.div
               initial={{ scale: 0.8, y: 40 }}
@@ -222,13 +225,13 @@ export function ReasonsExplorer({ initial }: { initial: Reason[] }) {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-sm text-center"
             >
-              <p className="mb-5 text-[0.7rem] font-semibold tracking-[0.35em] text-gold uppercase">{spotlight.label}</p>
+              <p className="mb-5 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">{spotlight.label}</p>
               <ReasonCard large reason={spot} flipped={spotFlipped} onFlip={() => setSpotFlipped((f) => !f)} onFavorite={() => toggleFavorite(spot.number)} />
               <div className="mt-6 flex justify-center gap-3">
-                <button type="button" onClick={random} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/40 px-5 text-xs font-semibold tracking-[0.18em] text-ivory uppercase hover:bg-gold/10">
+                <button type="button" onClick={random} className="inline-flex min-h-11 items-center gap-2 border border-gold/40 px-5 text-xs font-semibold tracking-[0.06em] text-ivory uppercase hover:bg-gold/10">
                   <Shuffle className="size-4" aria-hidden /> Another
                 </button>
-                <button type="button" onClick={() => setSpotlight(null)} className="inline-flex min-h-11 items-center rounded-full px-5 text-xs font-semibold tracking-[0.18em] text-ivory/60 uppercase hover:text-ivory">
+                <button type="button" onClick={() => setSpotlight(null)} className="inline-flex min-h-11 items-center px-5 text-xs font-semibold tracking-[0.06em] text-ivory/60 uppercase hover:text-ivory">
                   Close
                 </button>
               </div>

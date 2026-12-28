@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/ui/icons";
 import { deleteLetterSection, saveLetterClosing, saveLetterSection } from "@/app/admin/content-actions";
 import { ActionButton, ActionForm } from "@/components/admin/ActionForm";
 import { AdminPage, PlaceholderPill } from "@/components/admin/AdminPage";

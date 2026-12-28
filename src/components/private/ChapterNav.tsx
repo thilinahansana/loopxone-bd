@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/ui/icons";
 import { CHAPTER_LINKS } from "@/components/private/chapter-links";
 
 /** "Chapter III of VII" with previous / next links. */
@@ -13,7 +13,7 @@ export function ChapterNav() {
   const prev = CHAPTER_LINKS[i - 1];
   const next = CHAPTER_LINKS[i + 1];
   const btn =
-    "grid size-10 place-items-center rounded-full text-ivory/60 transition hover:bg-gold/10 hover:text-gold aria-disabled:pointer-events-none aria-disabled:opacity-25";
+    "grid size-10 place-items-center text-ivory/60 transition hover:bg-gold/10 hover:text-gold aria-disabled:pointer-events-none aria-disabled:opacity-25";
 
   return (
     <nav aria-label="Chapters" className="flex items-center gap-1">
@@ -26,7 +26,7 @@ export function ChapterNav() {
           <ChevronLeft className="size-4" />
         </span>
       )}
-      <p className="px-1 text-center text-[0.65rem] font-semibold tracking-[0.2em] text-gold uppercase">
+      <p className="px-1 text-center text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">
         <span className="hidden sm:inline">Chapter </span>
         {CHAPTER_LINKS[i].numeral}
         <span className="text-ivory/40"> · {CHAPTER_LINKS[i].title}</span>

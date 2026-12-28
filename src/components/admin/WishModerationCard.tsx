@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Heart, LoaderCircle, Star, StarOff, Trash2, X } from "lucide-react";
+import { Check, Heart, LoaderCircle, Star, StarOff, Trash2, X } from "@/components/ui/icons";
 import { moderateWish } from "@/app/admin/actions";
 import type { AdminWish } from "@/types/content";
 
@@ -35,16 +35,16 @@ export function WishModerationCard({ wish }: { wish: AdminWish }) {
   };
 
   const btn =
-    "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition disabled:opacity-50";
+    "inline-flex min-h-10 items-center gap-1.5 border px-3.5 text-xs font-semibold transition disabled:opacity-50";
 
   return (
-    <article className="glass-dark rounded-2xl p-5">
+    <article className="glass-dark p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded-full px-2.5 py-0.5 text-[0.65rem] font-semibold tracking-wider uppercase ${statusStyle[wish.status]}`}>
+        <span className={` px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-[0.06em] uppercase ${statusStyle[wish.status]}`}>
           {wish.status}
         </span>
         {wish.isFeatured && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-0.5 text-[0.65rem] font-semibold tracking-wider text-gold uppercase">
+          <span className="inline-flex items-center gap-1 bg-gold/15 px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">
             <Star className="size-3 fill-current" aria-hidden /> Featured
           </span>
         )}
@@ -55,7 +55,7 @@ export function WishModerationCard({ wish }: { wish: AdminWish }) {
       <div className="mt-3 flex items-center gap-3">
         {wish.avatar?.startsWith("/api/") && (
           // eslint-disable-next-line @next/next/no-img-element -- uploaded avatar, visible to the admin before approval
-          <img src={wish.avatar} alt="" className="size-11 rounded-full object-cover" />
+          <img src={wish.avatar} alt="" className="size-11 object-cover" />
         )}
       <p className="font-semibold text-ivory">
         {wish.name}

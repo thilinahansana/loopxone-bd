@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus, Star } from "lucide-react";
+import { Plus, Star } from "@/components/ui/icons";
 import { deleteMemory, saveMemory } from "@/app/admin/content-actions";
 import { ActionButton, ActionForm } from "@/components/admin/ActionForm";
 import { AdminPage, PlaceholderPill } from "@/components/admin/AdminPage";

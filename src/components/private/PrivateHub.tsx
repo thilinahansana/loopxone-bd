@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { Feather, Gift, Heart, Images, LogOut, Map as MapIcon, Music, Sparkles } from "lucide-react";
+import { Feather, Gift, Heart, Images, LogOut, Map as MapIcon, Music, Sparkles } from "@/components/ui/icons";
 import { lockPrivateWorld } from "@/app/private/actions";
+import { AsciiScene } from "@/components/ascii/AsciiScene";
+import { Decode } from "@/components/ascii/Decode";
 import { Reveal } from "@/components/animations/Reveal";
 import { Ornament } from "@/components/ui/Ornament";
 import { chapters, type ChapterIcon } from "@/data/chapters";
@@ -24,7 +26,7 @@ export function PrivateHub() {
         <form action={lockPrivateWorld}>
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/25 px-4 text-[0.68rem] font-semibold tracking-[0.22em] text-ivory/60 uppercase transition hover:border-gold/60 hover:text-ivory"
+            className="inline-flex min-h-11 items-center gap-2 border border-gold/25 px-4 text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/60 uppercase transition hover:border-gold/60 hover:text-ivory"
           >
             <LogOut className="size-3.5" aria-hidden />
             Close our world
@@ -32,14 +34,14 @@ export function PrivateHub() {
         </form>
       </div>
 
-      <header className="pt-8 text-center sm:pt-12">
+      <header className="text-center">
+        <AsciiScene name="galaxy" className="-mx-4 mb-4 h-72 sm:mx-auto sm:h-[28rem]" />
         <Reveal>
-          <p className="text-[0.7rem] font-semibold tracking-[0.38em] text-gold uppercase">{site.birthdayLabel}</p>
+          <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">{site.birthdayLabel}</p>
         </Reveal>
         <Reveal delay={0.15}>
           <h1 className="mt-5 font-serif text-4xl leading-tight font-light text-ivory sm:text-6xl">
-            Your little universe,{" "}
-            <span className="text-gold-gradient animate-shimmer font-script text-[1.3em]">My Love</span>
+            <Decode>Your little universe, My Love</Decode>
           </h1>
         </Reveal>
         <Reveal delay={0.3}>
@@ -56,17 +58,16 @@ export function PrivateHub() {
           const isFinale = chapter.icon === "finale";
           const inner = (
             <>
-              <span aria-hidden className="pointer-events-none absolute inset-2.5 rounded-[1.3rem] border border-gold/10" />
               <div className="flex items-start justify-between">
                 <span className="font-serif text-4xl font-light text-gold/80">{chapter.numeral}</span>
-                <span className="grid size-11 place-items-center rounded-full border border-gold/25 bg-gold/5 text-gold">
+                <span className="grid size-11 place-items-center border border-gold/25 bg-gold/5 text-gold">
                   <Icon className="size-5" />
                 </span>
               </div>
               <h2 className="mt-6 font-serif text-2xl font-medium text-ivory">{chapter.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-ivory/60">{chapter.teaser}</p>
-              <p className="mt-6 text-[0.65rem] font-semibold tracking-[0.25em] text-gold uppercase transition group-hover:tracking-[0.3em]">
-                Open this chapter →
+              <p className="mt-6 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase transition">
+                Open this chapter {"->"}
               </p>
             </>
           );
@@ -76,7 +77,7 @@ export function PrivateHub() {
               <Reveal delay={0.4 + i * 0.08} inView className="h-full">
                 <Link
                   href={`/private/${chapter.slug}`}
-                  className="glass-dark group relative block h-full rounded-[1.6rem] p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_80px_-30px_rgba(198,161,107,0.35)]"
+                  className="glass-dark group relative block h-full p-6 transition hover:bg-[#2b1119]"
                 >
                   {inner}
                 </Link>

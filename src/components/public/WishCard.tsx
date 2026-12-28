@@ -1,4 +1,4 @@
-import { MapPin, Star } from "lucide-react";
+import { MapPin, Star } from "@/components/ui/icons";
 import { HeartButton } from "@/components/public/HeartButton";
 import { avatarPresets } from "@/data/public-content";
 import type { PublicWish } from "@/types/content";
@@ -9,16 +9,16 @@ function Avatar({ avatar, name }: { avatar: string | null; name: string }) {
   if (avatar?.startsWith("/api/media/wish-avatar/")) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- small re-encoded avatar served by our own route
-      <img src={avatar} alt="" loading="lazy" className="size-11 shrink-0 rounded-full object-cover ring-2 ring-white" />
+      <img src={avatar} alt="" loading="lazy" className="size-11 shrink-0 object-cover" />
     );
   }
   if (preset) {
     return (
       <span
         aria-hidden
-        className={`grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xl ring-2 ring-white ${preset.bg}`}
+        className="grid size-11 shrink-0 place-items-center border border-wine/40 bg-blush-light text-sm font-bold text-wine"
       >
-        {preset.emoji}
+        {preset.glyph}
       </span>
     );
   }
@@ -30,9 +30,9 @@ function Avatar({ avatar, name }: { avatar: string | null; name: string }) {
   return (
     <span
       aria-hidden
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blush to-blush-deep font-serif text-lg text-wine ring-2 ring-white"
+      className="grid size-11 shrink-0 place-items-center border border-wine/40 bg-blush-light text-sm font-bold text-wine"
     >
-      {initials || "♥"}
+      {initials || "<3"}
     </span>
   );
 }
@@ -46,26 +46,27 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
 export function WishCard({ wish, example = false }: { wish: PublicWish; example?: boolean }) {
   return (
     <article
-      className={`relative flex h-full flex-col rounded-3xl p-6 ${
+      className={`relative flex h-full flex-col p-6 ${
         example
           ? "border border-dashed border-wine/25 bg-white/40"
           : "glass-light"
       }`}
     >
       {example && (
-        <span className="absolute right-4 top-4 rounded-full bg-ink/5 px-2.5 py-1 text-[0.6rem] font-semibold tracking-[0.2em] text-ink/50 uppercase">
+        <span className="absolute right-4 top-4 bg-ink/5 px-2.5 py-1 text-[0.7rem] font-semibold tracking-[0.06em] text-ink/50 uppercase">
           Example
         </span>
       )}
       {wish.isFeatured && !example && (
-        <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-[0.6rem] font-semibold tracking-[0.2em] text-[#8f6c3c] uppercase">
+        <span className="absolute right-4 top-4 inline-flex items-center gap-1 bg-gold/15 px-2.5 py-1 text-[0.7rem] font-semibold tracking-[0.06em] text-[#8f6c3c] uppercase">
           <Star className="size-3 fill-current" aria-hidden /> Featured
         </span>
       )}
-      <span aria-hidden className="font-serif text-5xl leading-none text-gold/60">“</span>
-      <p className="-mt-3 flex-1 font-serif text-lg leading-relaxed whitespace-pre-line text-ink/85">
+      <span aria-hidden className="leading-none text-gold">{"/*"}</span>
+      <p className="mt-2 flex-1 font-serif text-lg leading-relaxed whitespace-pre-line text-ink/85">
         {wish.message}
       </p>
+      <span aria-hidden className="mt-2 leading-none text-gold">{"*/"}</span>
       {!example && (
         <footer className="mt-6 flex items-center gap-3 border-t border-wine/10 pt-4">
           <Avatar avatar={wish.avatar} name={wish.name} />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Heart, Lock, Map as MapIcon } from "lucide-react";
+import { ArrowRight, Heart, Lock, Map as MapIcon } from "@/components/ui/icons";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { getDashboardStats } from "@/lib/data/admin";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Gift } from "lucide-react";
+import { Gift } from "@/components/ui/icons";
 import { saveGift } from "@/app/admin/content-actions";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminPage, PlaceholderPill } from "@/components/admin/AdminPage";

@@ -1,15 +1,19 @@
 import Link from "next/link";
-import { ArrowRight, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "@/components/ui/icons";
 import { FloatingPetals } from "@/components/animations/FloatingPetals";
 import { Starfield } from "@/components/animations/Starfield";
 import { Reveal } from "@/components/animations/Reveal";
+import { Opening, ReplayOpening } from "@/components/ascii/Opening";
+import { AsciiBanner } from "@/components/ascii/AsciiBanner";
+import { Decode } from "@/components/ascii/Decode";
+import { AsciiRose } from "@/components/ascii/AsciiRose";
+import { AsciiScene } from "@/components/ascii/AsciiScene";
 import { BirthdayCake } from "@/components/public/BirthdayCake";
 import { CelebrateButton } from "@/components/public/CelebrateButton";
 import { Countdown } from "@/components/public/Countdown";
 import { SectionHeading } from "@/components/public/SectionHeading";
 import { ShareButtons } from "@/components/public/ShareButtons";
 import { WishCard } from "@/components/public/WishCard";
-import { Balloon } from "@/components/ui/Illustrations";
 import { buttonClass } from "@/components/ui/Button";
 import { getDedication, getFeaturedWishes } from "@/lib/data/public";
 import { finalCelebrationMessage } from "@/data/public-content";
@@ -23,26 +27,26 @@ export default async function BirthdayPage() {
 
   return (
     <main>
+      <Opening />
       {/* ───── Hero ───── */}
       <section className="relative">
-        <FloatingPetals variant="blush" count={12} seed={9} />
-        <Balloon size={54} color={0} className="balloon absolute left-[1.5%] top-24 hidden opacity-90 2xl:block" style={{ animationDuration: "7s" }} />
-        <Balloon size={44} color={1} className="balloon absolute left-[5%] top-[26rem] hidden opacity-80 2xl:block" style={{ animationDuration: "6s", animationDelay: "-2s" }} />
-        <Balloon size={50} color={2} className="balloon absolute right-[4%] top-24 hidden opacity-90 md:block" style={{ animationDuration: "6.5s", animationDelay: "-1s" }} />
-        <Balloon size={40} color={3} className="balloon absolute right-[12%] top-72 hidden opacity-80 lg:block" style={{ animationDuration: "8s", animationDelay: "-3s" }} />
+        {/* One rose for every screen: beside the words when there is room, above them on phones */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
+          <AsciiRose tone="paper" leaves falling={9} cell={8} size={0.34} centerX={0.75} centerY={0.5} />
+        </div>
+        <div aria-hidden className="pointer-events-none mx-auto h-[min(22rem,88vw)] md:hidden">
+          <AsciiRose tone="paper" leaves falling={5} cell={6} size={0.33} centerY={0.51} />
+        </div>
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pt-12 pb-16 sm:px-8 md:grid-cols-[1.1fr_0.9fr] md:pt-20">
-          <div className="text-center md:text-left">
+        <div className="relative mx-auto max-w-6xl px-5 pt-3 pb-4 sm:px-8 md:flex md:min-h-[40rem] md:items-center md:py-16">
+          <div className="text-center md:w-[45%] md:text-left">
             <Reveal>
-              <p className="text-[0.68rem] font-semibold tracking-[0.36em] text-gold uppercase">{site.birthdayLabel}</p>
+              <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">{site.birthdayLabel}</p>
             </Reveal>
             <Reveal delay={0.15}>
-              <h1 className="mt-4 font-serif text-[3.2rem] leading-[0.98] font-medium text-wine sm:text-7xl lg:text-8xl">
+              <h1 className="mt-4 text-3xl leading-tight font-semibold text-wine sm:text-5xl">
                 Happy Birthday,
-                <span className="mt-1 block">
-                  <span className="text-gold-gradient animate-shimmer font-script text-[1.2em] leading-none">My Love!</span>{" "}
-                  <span aria-hidden className="text-[0.6em]">❤️</span>
-                </span>
+                <AsciiBanner text="My Love!" tone="paper" className="mt-5 max-w-xl" />
               </h1>
             </Reveal>
             <Reveal delay={0.3}>
@@ -56,27 +60,29 @@ export default async function BirthdayPage() {
               </Link>
               <CelebrateButton />
             </Reveal>
+            <Reveal delay={0.6}>
+              <ReplayOpening className="mt-4 inline-flex min-h-11 items-center text-xs font-semibold text-wine/70 transition hover:text-wine" />
+            </Reveal>
           </div>
-
-          <Reveal delay={0.35} className="relative mx-auto w-full max-w-sm">
-            <div aria-hidden className="absolute inset-x-6 bottom-4 top-16 -z-10 rounded-full bg-[#ffd98a]/30 blur-3xl" />
-            <BirthdayCake className="w-full drop-shadow-[0_30px_40px_rgba(107,39,55,0.18)]" />
-          </Reveal>
         </div>
+      </section>
 
-        <div className="mx-auto max-w-6xl px-5 pb-6 sm:px-8">
-          <Countdown />
-        </div>
+      {/* ───── Countdown and cake ───── */}
+      <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 pt-16 sm:px-8 md:grid-cols-[1.25fr_1fr]">
+        <Countdown />
+        <Reveal inView className="mx-auto w-full max-w-sm">
+          <BirthdayCake tone="paper" className="w-full" />
+        </Reveal>
       </section>
 
       {/* ───── Dedication ───── */}
       <section className="mx-auto max-w-4xl px-5 py-20 sm:px-8">
         <SectionHeading eyebrow="A birthday dedication" title={dedication.title} />
-        <Reveal inView className="glass-light mt-10 rounded-[2rem] p-7 text-center sm:p-12">
+        <Reveal inView className="glass-light mt-10 p-7 text-center sm:p-12">
           <p className="font-serif text-xl leading-relaxed text-ink/80 sm:text-2xl">{dedication.paragraphs[0]}</p>
           <Link
             href="/birthday/about"
-            className="mt-6 inline-flex min-h-11 items-center gap-2 text-xs font-semibold tracking-[0.2em] text-wine uppercase underline-offset-4 hover:underline"
+            className="mt-6 inline-flex min-h-11 items-center gap-2 text-xs font-semibold tracking-[0.06em] text-wine uppercase underline-offset-4 hover:underline"
           >
             Read the full dedication <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -87,17 +93,14 @@ export default async function BirthdayPage() {
       <section aria-labelledby="universe-title" className="mx-auto max-w-5xl px-5 pb-8 sm:px-8">
         <Reveal
           inView
-          className="relative isolate overflow-hidden rounded-[2.2rem] bg-[radial-gradient(ellipse_at_top,#4a1a29_0%,#211319_55%,#140b10_100%)] px-7 py-14 text-center shadow-[0_40px_90px_-40px_rgba(33,19,25,0.9)] ring-1 ring-gold/25 sm:px-14 sm:py-16"
+          className="relative isolate overflow-hidden theme-night glass-dark px-5 py-10 text-center sm:px-14"
         >
           <Starfield count={34} seed={11} className="-z-10" />
           <FloatingPetals variant="rose" count={7} seed={31} />
-          <div aria-hidden className="absolute left-1/2 top-0 -z-10 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-gold/20 blur-[90px]" />
-          <span className="relative mx-auto grid size-14 place-items-center rounded-full border border-gold/40 bg-gold/10 text-gold-light shadow-[0_0_40px_rgba(198,161,107,0.35)]">
-            <Lock className="size-5" aria-hidden />
-          </span>
-          <p className="relative mt-6 text-[0.68rem] font-semibold tracking-[0.36em] text-gold uppercase">For her eyes only</p>
+          <AsciiScene name="planet" className="relative mb-6 h-56 sm:h-96" />
+          <p className="relative mt-6 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">For her eyes only</p>
           <h2 id="universe-title" className="relative mt-3 font-serif text-4xl font-light text-ivory sm:text-5xl">
-            Our Little <span className="text-gold-gradient font-script text-[1.25em]">Universe</span>
+            <Decode>Our Little Universe</Decode>
           </h2>
           <p className="relative mx-auto mt-5 max-w-xl font-serif text-xl leading-relaxed text-ivory/75 italic">
             A private world made only for you, My Love: a letter, our memories, our songs and a few surprises.
@@ -105,7 +108,7 @@ export default async function BirthdayPage() {
           </p>
           <Link
             href="/private"
-            className="relative mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-8 text-xs font-bold tracking-[0.24em] text-burgundy uppercase shadow-[0_18px_40px_-14px_rgba(198,161,107,0.8)] transition hover:brightness-105"
+            className="relative mt-9 inline-flex min-h-12 items-center gap-2 bg-gold px-8 text-xs font-bold tracking-[0.06em] text-burgundy uppercase transition hover:brightness-105"
           >
             <Sparkles className="size-4" aria-hidden /> Enter our universe
           </Link>
@@ -148,10 +151,10 @@ export default async function BirthdayPage() {
       <section className="mx-auto max-w-4xl px-5 py-20 sm:px-8">
         <Reveal
           inView
-          className="relative overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-wine via-[#5a1f2e] to-rose-deep px-7 py-14 text-center text-cream shadow-[0_40px_90px_-40px_rgba(107,39,55,0.8)] sm:px-14"
+          className="relative overflow-hidden theme-night bg-[#5a1f2e] px-7 py-14 text-center text-cream sm:px-14"
         >
           <FloatingPetals variant="gold" count={8} seed={77} />
-          <p className="relative text-[0.68rem] font-semibold tracking-[0.36em] text-gold-light uppercase">
+          <p className="relative text-[0.7rem] font-semibold tracking-[0.06em] text-gold-light uppercase">
             With all our love
           </p>
           <p className="relative mx-auto mt-6 max-w-2xl font-serif text-2xl leading-relaxed sm:text-3xl">

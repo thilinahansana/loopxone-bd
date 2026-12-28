@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, FastForward, Heart } from "lucide-react";
+import { ArrowRight, FastForward } from "@/components/ui/icons";
+import { Decode } from "@/components/ascii/Decode";
+import { Ornament } from "@/components/ui/Ornament";
 import { Envelope } from "@/components/private/Envelope";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import { WaxSeal } from "@/components/ui/Illustrations";
@@ -44,7 +46,7 @@ function Section({
       {section.placeholder && <PlaceholderBadge tone="light" className="mt-2" />}
       <p aria-hidden className="mt-3 font-serif text-[1.2rem] leading-[1.85] whitespace-pre-line text-[#3b2026] italic sm:text-[1.32rem]">
         {shown}
-        {!done && <span aria-hidden className="ml-0.5 inline-block h-5 w-px translate-y-1 animate-pulse bg-rose-deep/70" />}
+        {!done && <span className="ascii-cursor" />}
       </p>
       {/* Screen readers get the full text at once. */}
       <span className="sr-only">{section.body}</span>
@@ -64,7 +66,7 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
 
   const open = () => {
     setStage("opening");
-    window.setTimeout(() => setStage("reading"), 2100);
+    window.setTimeout(() => setStage("reading"), 3600);
   };
 
   useEffect(() => {
@@ -77,24 +79,20 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
         {stage !== "reading" ? (
           <motion.div
             key="envelope"
-            exit={{ opacity: 0, scale: 0.94, filter: "blur(8px)" }}
+            exit={{ opacity: 0, scale: 0.94 }}
             transition={{ duration: 0.7 }}
             className="flex flex-col items-center pt-10 text-center"
           >
-            <p className="text-[0.7rem] font-semibold tracking-[0.38em] text-gold uppercase">Chapter I</p>
-            <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl">A Letter for You</h1>
-            <div className="mt-14 w-full">
-              <Envelope open={stage === "opening"}>
-                <p className="font-script text-3xl text-rose-deep">For My Love</p>
-                <div className="mx-auto mt-2 h-px w-2/3 bg-gradient-to-r from-transparent via-gold to-transparent" />
-                <p className="mt-2 font-serif text-sm text-burgundy/70 italic">with all my heart</p>
-              </Envelope>
+            <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter I</p>
+            <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>A Letter for You</Decode></h1>
+            <div className="mt-4 w-full">
+              <Envelope open={stage === "opening"} title="My Love" note="with all my heart" />
             </div>
             <button
               type="button"
               onClick={open}
               disabled={stage === "opening"}
-              className="mt-16 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-9 text-xs font-bold tracking-[0.28em] text-burgundy uppercase shadow-[0_12px_40px_-12px_rgba(198,161,107,0.7)] transition disabled:opacity-60"
+              className="mt-10 inline-flex min-h-12 items-center gap-2 bg-gold px-9 text-xs font-bold tracking-[0.06em] text-burgundy uppercase transition disabled:opacity-60"
             >
               Break the seal
             </button>
@@ -102,24 +100,14 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
         ) : (
           <motion.article
             key="paper"
-            initial={{ opacity: 0, y: 60, rotateX: 12 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            initial={{ opacity: 0, y: 60 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             className="relative [perspective:1400px]"
             aria-label="A love letter"
           >
-            <div className="relative overflow-hidden rounded-[6px] bg-[radial-gradient(ellipse_at_top,#fffaf1_0%,#f6ead6_55%,#ecd9bb_100%)] px-6 pt-16 pb-14 text-left shadow-[0_50px_120px_-40px_rgba(0,0,0,0.9),inset_0_0_80px_rgba(168,131,79,0.25)] sm:px-14 sm:pt-20">
-              {/* paper texture + ruled lines */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-[0.35]"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(transparent, transparent 37px, rgba(168,131,79,0.18) 38px)",
-                }}
-              />
-              <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[3px] border border-[#c6a16b]/40" />
-              <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/3">
+            <div className="sheet relative px-4 pt-20 pb-14 text-left sm:px-12">
+              <div className="absolute left-1/2 top-0 -translate-x-1/2">
                 <WaxSeal size={84} />
               </div>
 
@@ -142,9 +130,9 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
                       transition={{ duration: 1.4, delay: 0.4 }}
                       className="mt-14 text-center"
                     >
-                      <div aria-hidden className="mx-auto h-px w-40 bg-gradient-to-r from-transparent via-[#a8834f] to-transparent" />
+                      <Ornament symbol="heart" />
                       <p className="mt-8 font-script text-4xl leading-snug text-rose-deep sm:text-5xl">{closing}</p>
-                      <Heart className="mx-auto mt-6 size-6 fill-rose-soft text-rose-soft" aria-hidden />
+                      <p aria-hidden className="mt-4 text-2xl text-rose-soft">{"<3 <3 <3"}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -156,7 +144,7 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
                 <button
                   type="button"
                   onClick={() => setVisible((v) => v + 1)}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/40 px-7 text-xs font-semibold tracking-[0.24em] text-ivory uppercase transition hover:bg-gold/10"
+                  className="inline-flex min-h-12 items-center gap-2 border border-gold/40 px-7 text-xs font-semibold tracking-[0.06em] text-ivory uppercase transition hover:bg-gold/10"
                 >
                   Keep reading <ArrowRight className="size-4" aria-hidden />
                 </button>
@@ -168,7 +156,7 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
                     setSkip(true);
                     setVisible(sections.length);
                   }}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[0.68rem] font-semibold tracking-[0.2em] text-ivory/50 uppercase transition hover:text-gold"
+                  className="inline-flex min-h-11 items-center gap-2 px-5 text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/50 uppercase transition hover:text-gold"
                 >
                   <FastForward className="size-3.5" aria-hidden /> Show the whole letter
                 </button>
@@ -176,7 +164,7 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
               {finished && (
                 <Link
                   href="/private/memories"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-8 text-xs font-bold tracking-[0.24em] text-burgundy uppercase"
+                  className="inline-flex min-h-12 items-center gap-2 bg-gold px-8 text-xs font-bold tracking-[0.06em] text-burgundy uppercase"
                 >
                   Next: Our Memories <ArrowRight className="size-4" aria-hidden />
                 </Link>

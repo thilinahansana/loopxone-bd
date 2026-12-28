@@ -2,50 +2,13 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, Music2, Pause, Play, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Music2, Pause, Play, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "@/components/ui/icons";
+import { Decode } from "@/components/ascii/Decode";
 import { Ornament } from "@/components/ui/Ornament";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import { useMusic } from "@/components/private/music/MusicProvider";
 import { formatTime } from "@/components/private/music/format";
-import type { Track } from "@/lib/data/private";
-
-function Vinyl({ track, spinning }: { track: Track | undefined; spinning: boolean }) {
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-[19rem] sm:max-w-[22rem]">
-      <div aria-hidden className="absolute inset-[-12%] rounded-full bg-gold/10 blur-3xl" />
-      <div
-        className="relative size-full rounded-full bg-[repeating-radial-gradient(circle_at_center,#111_0,#111_2px,#1d1d1d_3px,#111_4px)] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.95)] ring-1 ring-white/5"
-        style={{ animation: "spin 6s linear infinite", animationPlayState: spinning ? "running" : "paused" }}
-      >
-        <div aria-hidden className="absolute inset-0 rounded-full bg-[conic-gradient(from_30deg,transparent_0deg,rgba(255,255,255,0.08)_40deg,transparent_80deg,transparent_180deg,rgba(255,255,255,0.06)_220deg,transparent_260deg)]" />
-        <div className="absolute inset-[31%] overflow-hidden rounded-full bg-gradient-to-br from-[#6b2737] to-[#2a0f17] ring-4 ring-[#c6a16b]/60">
-          {track?.artworkUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- private, cookie-authenticated media
-            <img src={track.artworkUrl} alt="" className="size-full object-cover" />
-          ) : (
-            <div className="grid size-full place-items-center">
-              <span className="font-script text-3xl text-gold-light">S</span>
-            </div>
-          )}
-        </div>
-        <div aria-hidden className="absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#160e13] ring-2 ring-gold/50" />
-      </div>
-      {/* tonearm */}
-      <motion.div
-        aria-hidden
-        animate={{ rotate: spinning ? 22 : 0 }}
-        transition={{ type: "spring", stiffness: 80, damping: 14 }}
-        className="absolute -right-2 -top-3 h-[62%] w-4 origin-top"
-        style={{ transformOrigin: "50% 8%" }}
-      >
-        <div className="mx-auto size-7 rounded-full bg-gradient-to-br from-[#f4e2bf] to-[#8f6c3c] shadow-lg" />
-        <div className="mx-auto -mt-1 h-[80%] w-1.5 rounded-full bg-gradient-to-b from-[#e3c99a] to-[#a8834f]" />
-        <div className="mx-auto -mt-1 h-6 w-4 rounded-sm bg-gradient-to-b from-[#c6a16b] to-[#6e5230]" />
-      </motion.div>
-    </div>
-  );
-}
+import { Vinyl } from "@/components/private/music/Vinyl";
 
 export function MusicPlayer() {
   const music = useMusic();
@@ -63,16 +26,16 @@ export function MusicPlayer() {
   return (
     <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 sm:pt-16">
       <header className="text-center">
-        <p className="text-[0.7rem] font-semibold tracking-[0.38em] text-gold uppercase">Chapter III</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl">Our Music</h1>
+        <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter III</p>
+        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>Our Music</Decode></h1>
         <Ornament className="mt-6" symbol="heart" />
       </header>
 
       <div className="mt-12 grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
-        <Vinyl track={track} spinning={music.playing} />
+        <Vinyl artworkUrl={track?.artworkUrl} spinning={music.playing} />
 
-        <div className="glass-dark rounded-[2rem] p-6 sm:p-8">
-          <p className="text-[0.65rem] font-semibold tracking-[0.3em] text-gold/80 uppercase">
+        <div className="glass-dark p-6 sm:p-8">
+          <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold/80 uppercase">
             {music.playing ? "Now playing" : "Ready to play"}
           </p>
           <h2 className="mt-2 font-serif text-3xl leading-tight text-ivory sm:text-4xl">{track?.title ?? "Our songs"}</h2>
@@ -105,7 +68,7 @@ export function MusicPlayer() {
           </div>
 
           <div className="mt-4 flex items-center justify-center gap-4">
-            <button type="button" onClick={music.previous} disabled={!music.started} aria-label="Previous song" className="grid size-12 place-items-center rounded-full text-ivory/70 transition hover:text-gold disabled:opacity-30">
+            <button type="button" onClick={music.previous} disabled={!music.started} aria-label="Previous song" className="grid size-12 place-items-center text-ivory/70 transition hover:text-gold disabled:opacity-30">
               <SkipBack className="size-5" />
             </button>
             <button
@@ -113,11 +76,11 @@ export function MusicPlayer() {
               onClick={() => (music.started ? music.toggle() : music.playIndex(shownIndex))}
               disabled={!hasPlayable}
               aria-label={music.playing ? "Pause" : "Play"}
-              className="grid size-16 place-items-center rounded-full bg-gradient-to-br from-[#f4e2bf] via-[#c6a16b] to-[#8f6c3c] text-burgundy shadow-[0_14px_40px_-12px_rgba(198,161,107,0.8)] transition hover:scale-105 disabled:opacity-40"
+              className="grid size-16 place-items-center bg-gold text-burgundy transition hover:bg-gold-light disabled:opacity-40"
             >
               {music.playing ? <Pause className="size-6" /> : <Play className="size-6 translate-x-0.5" />}
             </button>
-            <button type="button" onClick={music.next} disabled={!music.started} aria-label="Next song" className="grid size-12 place-items-center rounded-full text-ivory/70 transition hover:text-gold disabled:opacity-30">
+            <button type="button" onClick={music.next} disabled={!music.started} aria-label="Next song" className="grid size-12 place-items-center text-ivory/70 transition hover:text-gold disabled:opacity-30">
               <SkipForward className="size-5" />
             </button>
           </div>
@@ -147,7 +110,7 @@ export function MusicPlayer() {
           </div>
           {music.error && <p role="status" className="mt-4 text-sm text-rose-soft">{music.error}</p>}
           {loaded && !hasPlayable && (
-            <p className="mt-5 rounded-xl border border-dashed border-gold/30 p-3 text-sm text-ivory/60">
+            <p className="mt-5 border border-dashed border-gold/30 p-3 text-sm text-ivory/60">
               Our songs haven’t been added yet. They’re coming soon.
             </p>
           )}
@@ -165,11 +128,11 @@ export function MusicPlayer() {
                   type="button"
                   onClick={() => music.playIndex(i)}
                   disabled={!t.audioUrl}
-                  className={`group flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition ${
+                  className={`group flex w-full items-start gap-4 border p-4 text-left transition ${
                     active ? "border-gold/50 bg-gold/10" : "border-white/5 bg-white/[0.03] hover:border-gold/25"
                   } disabled:cursor-default`}
                 >
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-full ${active ? "bg-gold text-burgundy" : "bg-white/5 text-gold"}`}>
+                  <span className={`grid size-10 shrink-0 place-items-center ${active ? "bg-gold text-burgundy" : "bg-white/5 text-gold"}`}>
                     {active && music.playing ? <Music2 className="size-4 animate-pulse" /> : <span className="text-sm tabular-nums">{i + 1}</span>}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -186,7 +149,7 @@ export function MusicPlayer() {
       </section>
 
       <div className="mt-12 flex justify-center">
-        <Link href="/private/reasons" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/40 px-8 text-xs font-semibold tracking-[0.24em] text-ivory uppercase transition hover:bg-gold/10">
+        <Link href="/private/reasons" className="inline-flex min-h-12 items-center gap-2 border border-gold/40 px-8 text-xs font-semibold tracking-[0.06em] text-ivory uppercase transition hover:bg-gold/10">
           Next: 365 Reasons <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>

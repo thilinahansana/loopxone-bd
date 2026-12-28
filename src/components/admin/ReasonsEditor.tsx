@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Pencil, Search, X } from "lucide-react";
+import { Pencil, Search, X } from "@/components/ui/icons";
 import { saveReason } from "@/app/admin/content-actions";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { REASON_CATEGORIES, REASON_CATEGORY_LABELS, type ReasonRow } from "@/lib/store/types";
@@ -30,8 +30,8 @@ export function ReasonsEditor({ rows }: { rows: Pick<ReasonRow, "number" | "cate
 
   return (
     <div>
-      <div className="mb-3 h-2 overflow-hidden rounded-full bg-white/5" aria-hidden>
-        <div className="h-full bg-gradient-to-r from-[#a8834f] to-[#e3c99a]" style={{ width: `${(written / 365) * 100}%` }} />
+      <div className="mb-3 h-2 overflow-hidden bg-white/5" aria-hidden>
+        <div className="h-full bg-gold" style={{ width: `${(written / 365) * 100}%` }} />
       </div>
       <p className="text-sm text-ivory/60">
         <strong className="text-ivory">{written}</strong> of 365 reasons written.
@@ -58,12 +58,12 @@ export function ReasonsEditor({ rows }: { rows: Pick<ReasonRow, "number" | "cate
         </select>
       </div>
 
-      <ul className="mt-5 divide-y divide-white/5 rounded-2xl border border-white/5">
+      <ul className="mt-5 divide-y divide-white/5 border border-white/5">
         {filtered.slice(0, limit).map((r) => (
           <li key={r.number} className="px-4 py-3">
             {editing === r.number ? (
               <ActionForm action={saveReason} footer={
-                <button type="button" onClick={() => setEditing(null)} className="inline-flex min-h-10 items-center gap-1 rounded-full px-3 text-xs text-ivory/55 hover:text-ivory">
+                <button type="button" onClick={() => setEditing(null)} className="inline-flex min-h-10 items-center gap-1 px-3 text-xs text-ivory/55 hover:text-ivory">
                   <X className="size-3.5" aria-hidden /> Close
                 </button>
               }>
@@ -89,7 +89,7 @@ export function ReasonsEditor({ rows }: { rows: Pick<ReasonRow, "number" | "cate
                 <span className="w-10 shrink-0 font-serif text-xl text-gold tabular-nums">{r.number}</span>
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm ${r.is_placeholder ? "text-ivory/40 italic" : "text-ivory/85"}`}>{r.reason}</span>
-                  <span className="mt-0.5 block text-[0.65rem] tracking-wider text-ivory/35 uppercase">{REASON_CATEGORY_LABELS[r.category]}</span>
+                  <span className="mt-0.5 block text-[0.7rem] tracking-[0.06em] text-ivory/35 uppercase">{REASON_CATEGORY_LABELS[r.category]}</span>
                 </span>
                 <Pencil className="mt-1 size-4 shrink-0 text-ivory/25 group-hover:text-gold" aria-label="Edit" />
               </button>
@@ -100,7 +100,7 @@ export function ReasonsEditor({ rows }: { rows: Pick<ReasonRow, "number" | "cate
       {filtered.length === 0 && <p className="mt-6 text-center text-sm text-ivory/45">No reasons match.</p>}
       {filtered.length > limit && (
         <div className="mt-5 text-center">
-          <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="inline-flex min-h-10 items-center rounded-full border border-white/10 px-5 text-xs font-semibold text-ivory/70 hover:border-gold/40">
+          <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="inline-flex min-h-10 items-center border border-white/10 px-5 text-xs font-semibold text-ivory/70 hover:border-gold/40">
             Show more ({filtered.length - limit} left)
           </button>
         </div>

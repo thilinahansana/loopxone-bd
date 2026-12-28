@@ -8,7 +8,7 @@ A birthday website for My Love (January 5, 2027) with two separate experiences:
 | **Celebrate My Love** (public celebration and the home page: `/` redirects here) | `/birthday`, `/birthday/*` | Everyone. Links to Our Little Universe from the nav, a section after the dedication, and the footer |
 | **Admin dashboard** | `/admin` | Site owner only: separate password and session |
 
-Stack: Next.js 15 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Framer Motion · Lucide · Zod · React Hook Form · Supabase (Postgres + Storage) · `jose` (signed sessions).
+Stack: Next.js 15 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Framer Motion · Zod · React Hook Form · Supabase (Postgres + Storage) · `jose` (signed sessions).
 
 ---
 
@@ -48,6 +48,19 @@ npm run build       # production build
 
 Plain passwords never go into the code or env files: only their hashes do. The hash format uses `:` separators so `.env` variable expansion can't corrupt it.
 
+## The ASCII theme
+
+Everything is drawn with plain ASCII characters in one monospace font. The public site is ink on cream paper (`theme-paper`), the private world and admin glow on dark (`theme-night`).
+
+- `components/ascii/AsciiCanvas.tsx` is the engine: a grid of character cells painted by a small "scene" function. It pauses off screen and in background tabs, and shows a finished still image when the visitor prefers reduced motion.
+- `AsciiScene` holds one shaded animation per page: galaxy (her universe), planet (home page), moonlit sea (memories), sunflower (365 reasons), diamond (treasure hunt), lotus (finale), dandelion (wishes) and butterfly (dedication). They live in `components/ascii/scenes/`. `AsciiRose` is the signature flower: with leaves and falling petals in the home page hero, and blooming behind the envelope at the private entrance.
+- Also: `AsciiGarden` (public pages), `AsciiHeart`, `AsciiField` (background ripples), `AsciiBanner` (block letters), plus the cake, envelope, gift boxes and record next to the features that use them.
+- `Opening` is the first thing visitors see on `/birthday`: stars, then the name, then a beating heart that bursts into petals. It plays once per browser session, can be skipped (button or Esc) or replayed from the hero, and never plays for reduced motion. Captions and timings are at the top of the file.
+- Every drawing is made of living dust (`living` on `AsciiCanvas`): characters fly in to form it, scatter from the pointer and flow back. `Decode` gathers titles from dust (`dust.ts`).
+- `Journey` (root layout) is the transition between pages. Each page has its own shape and colours in `LOOKS`; the admin and reduced motion skip it. `curtain.ts` makes drawings wait until they are uncovered.
+- `ClickBlooms` opens a flower wherever someone clicks. `AsciiPhoto` prints a photo as characters, then develops it into the real picture.
+- Icons are characters too: `components/ui/icons.tsx`. Panel frames are the `glass-dark`, `glass-light` and `sheet` utilities in `globals.css`.
+
 ## Database (Supabase)
 
 1. Create a Supabase project.
@@ -81,7 +94,7 @@ src/
     api/private/media/[...]     private files (private or admin session required)
     api/media/wish-avatar/[id]  a wish photo, only once the wish is approved
     api/admin/upload            local-store uploads (Supabase uploads go to signed URLs)
-  components/{animations,layout,private,public,admin,ui}
+  components/{ascii,animations,layout,private,public,admin,ui}
   lib/
     auth/                       sessions (HS256 JWT), scrypt passwords, server guards
     store/                      data access: Supabase store, or local JSON store for dev

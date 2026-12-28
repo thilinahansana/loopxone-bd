@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/ui/icons";
 import { heartWish } from "@/app/birthday/wishes/actions";
 
 const KEY = "sudu-hearted-wishes";
@@ -48,7 +48,7 @@ export function HeartButton({ wishId, initial }: { wishId: string; initial: numb
       onClick={click}
       aria-pressed={hearted}
       aria-label={hearted ? `You sent a heart. ${count} hearts` : `Send a heart. ${count} hearts`}
-      className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold tabular-nums transition ${
+      className={`relative inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold tabular-nums transition ${
         hearted ? "bg-rose-soft/15 text-[#a3394d]" : "text-ink/50 hover:bg-blush/60 hover:text-wine"
       }`}
     >

@@ -15,7 +15,7 @@ import {
   Camera,
   ScrollText,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 type NavSection = { title: string; items: { href: string; label: string; icon: LucideIcon }[] };
 
@@ -62,7 +62,7 @@ export function AdminNav() {
             <Link
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold whitespace-nowrap transition ${
+              className={`inline-flex min-h-10 items-center gap-1.5 px-3.5 text-xs font-semibold whitespace-nowrap transition ${
                 isActive(item.href) ? "bg-gold text-burgundy" : "bg-white/5 text-ivory/65 hover:text-ivory"
               }`}
             >
@@ -77,7 +77,7 @@ export function AdminNav() {
         {ADMIN_SECTIONS.map((section) => (
           <div key={section.title || "main"}>
             {section.title && (
-              <p className="mb-2 px-3 text-[0.62rem] font-semibold tracking-[0.25em] text-ivory/35 uppercase">{section.title}</p>
+              <p className="mb-2 px-3 text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/35 uppercase">{section.title}</p>
             )}
             <ul className="space-y-0.5">
               {section.items.map((item) => (
@@ -85,7 +85,7 @@ export function AdminNav() {
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm transition ${
+                    className={`flex min-h-10 items-center gap-2.5 px-3 text-sm transition ${
                       isActive(item.href) ? "bg-gold/15 font-semibold text-gold" : "text-ivory/65 hover:bg-white/5 hover:text-ivory"
                     }`}
                   >

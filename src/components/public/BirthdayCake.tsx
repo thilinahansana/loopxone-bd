@@ -1,78 +1,83 @@
-/** Elegant three-tier birthday cake with flickering candles (SVG + CSS). */
-export function BirthdayCake({ className = "", lit = true }: { className?: string; lit?: boolean }) {
-  const candles = [104, 132, 160, 188, 216];
+"use client";
+
+import { useMemo } from "react";
+import { AsciiCanvas, type Scene } from "@/components/ascii/AsciiCanvas";
+
+const COLS = 46;
+const ROWS = 27;
+const CANDLES = [15, 19, 23, 27, 31];
+const FLAMES = [
+  [" ) ", "(_)"],
+  [" ( ", "(_)"],
+  [" ' ", "(,)"],
+  [" , ", "(;)"],
+];
+
+type Tier = { x0: number; x1: number; y0: number; y1: number };
+const TIERS: Tier[] = [
+  { x0: 12, x1: 34, y0: 9, y1: 13 },
+  { x0: 7, x1: 39, y0: 13, y1: 18 },
+  { x0: 2, x1: 44, y0: 18, y1: 24 },
+];
+
+/** Three-tier cake with flickering candles that light one after another. */
+export function BirthdayCake({
+  className = "",
+  lit = true,
+  tone = "night",
+}: {
+  className?: string;
+  lit?: boolean;
+  tone?: "paper" | "night";
+}) {
+  const scene = useMemo<Scene>(() => {
+    const c =
+      tone === "paper"
+        ? { line: "#6b2737", cream: "#c98a8f", crumb: "#d9a9a4", gold: "#9a6f2c", candle: "#b0586a", flame: "#d9801f", glow: "rgba(217,128,31,0.45)" }
+        : { line: "#e8b4b0", cream: "#f4e9dc", crumb: "#8a3a4b", gold: "#c6a16b", candle: "#f3d3d1", flame: "#ffd27a", glow: "rgba(255,210,122,0.4)" };
+    let litAt: number | null = null;
+
+    return (g, t) => {
+      if (lit) litAt ??= t;
+
+      for (const [i, tier] of TIERS.entries()) {
+        for (let y = tier.y0; y <= tier.y1; y++) {
+          for (let x = tier.x0; x <= tier.x1; x++) {
+            const edge = x === tier.x0 || x === tier.x1;
+            if (y === tier.y0) g.put(x, y, edge ? "." : "-", c.line);
+            else if (y === tier.y1) g.put(x, y, edge ? "'" : "-", c.line);
+            else if (edge) g.put(x, y, "|", c.line);
+            else if (y === tier.y0 + 1) {
+              // Icing drips in a slow wave.
+              g.put(x, y, Math.sin(x * 0.9 + i + Math.floor(t * 3) * 0.35) > 0 ? "u" : "v", c.cream);
+            } else if (y === tier.y1 - 1) g.put(x, y, (x + i) % 4 === 0 ? "o" : "=", c.gold);
+            else if ((x * 5 + y * 3) % 7 === 0) g.put(x, y, "*", c.crumb);
+            else if ((x + y) % 2 === 0) g.put(x, y, ".", c.crumb);
+          }
+        }
+      }
+      for (let x = 0; x < g.cols; x++) g.put(x, 25, x === 0 ? "\\" : x === g.cols - 1 ? "/" : "_", c.gold);
+      g.text(5, 26, "'".padEnd(g.cols - 11, "=") + "'", c.gold);
+
+      CANDLES.forEach((x, i) => {
+        for (let y = 5; y <= 8; y++) g.put(x, y, (y + Math.floor(t * 2)) % 2 ? "/" : "|", c.candle);
+        if (litAt === null || (!g.still && t < litAt + i * 0.25)) {
+          g.put(x, 4, ",", c.line);
+          return;
+        }
+        const frame = FLAMES[Math.floor(t * 7 + i * 1.7) % FLAMES.length];
+        g.text(x - 1, 3, frame[0], c.flame);
+        g.text(x - 1, 4, frame[1], c.flame);
+        // Sparks drift up from each flame.
+        const rise = (t * 1.6 + i * 0.77) % 3;
+        g.put(x + Math.round(Math.sin(t * 2 + i) * 0.8), 2 - Math.floor(rise), rise < 1.5 ? "'" : ".", c.glow);
+      });
+    };
+  }, [tone, lit]);
+
   return (
-    <svg viewBox="0 0 320 300" className={className} role="img" aria-label="A three-tier birthday cake with lit candles">
-      <defs>
-        <linearGradient id="tier-a" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fffaf3" />
-          <stop offset="100%" stopColor="#f3e2cf" />
-        </linearGradient>
-        <linearGradient id="tier-b" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fae9e6" />
-          <stop offset="100%" stopColor="#efc9c6" />
-        </linearGradient>
-        <linearGradient id="gold-band" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#a8834f" />
-          <stop offset="50%" stopColor="#f4e2bf" />
-          <stop offset="100%" stopColor="#a8834f" />
-        </linearGradient>
-        <radialGradient id="flame-g" cx="50%" cy="70%" r="60%">
-          <stop offset="0%" stopColor="#fffbe8" />
-          <stop offset="45%" stopColor="#ffd27a" />
-          <stop offset="100%" stopColor="#ff9a3d" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="glow-g" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffd98a" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#ffd98a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* plate */}
-      <ellipse cx="160" cy="278" rx="140" ry="14" fill="#e3c99a" opacity="0.45" />
-      <ellipse cx="160" cy="272" rx="128" ry="11" fill="url(#gold-band)" />
-
-      {/* bottom tier */}
-      <rect x="44" y="196" width="232" height="76" rx="14" fill="url(#tier-b)" />
-      <rect x="44" y="214" width="232" height="6" fill="url(#gold-band)" opacity="0.9" />
-      <path d="M44 204c20 14 38-6 58 6s38-6 58 6 38-6 58 6 38-6 58 6" stroke="#fffaf3" strokeWidth="9" fill="none" strokeLinecap="round" />
-      {[70, 110, 150, 190, 230, 260].map((x) => (
-        <circle key={x} cx={x} cy={248} r="3.2" fill="#c6a16b" />
-      ))}
-
-      {/* middle tier */}
-      <rect x="74" y="136" width="172" height="64" rx="12" fill="url(#tier-a)" />
-      <rect x="74" y="178" width="172" height="5" fill="url(#gold-band)" />
-      <path d="M74 144c16 12 30-4 46 6s30-4 46 6 30-4 46 6 26-4 34 2" stroke="#f3d3d1" strokeWidth="8" fill="none" strokeLinecap="round" />
-
-      {/* top tier */}
-      <rect x="100" y="90" width="120" height="50" rx="10" fill="url(#tier-b)" />
-      <rect x="100" y="122" width="120" height="4" fill="url(#gold-band)" />
-      <path d="M100 98c12 9 22-3 34 4s22-3 34 4 22-3 34 4 14-3 18 1" stroke="#fffaf3" strokeWidth="7" fill="none" strokeLinecap="round" />
-
-      {/* rose on top tier */}
-      <g transform="translate(160 112)">
-        <circle r="7" fill="#b86f78" />
-        <path d="M-4-1c1-5 8-5 9 0-3-2-6-1-6 2-1-1-2-2-3-2Z" fill="#7a2f40" />
-        <path d="M-12 3c4-4 8-3 9 0-3 2-6 2-9 0Z" fill="#6b7a4f" />
-        <path d="M12 3c-4-4-8-3-9 0 3 2 6 2 9 0Z" fill="#6b7a4f" />
-      </g>
-
-      {/* candles */}
-      {candles.map((x, i) => (
-        <g key={x}>
-          <rect x={x - 3.5} y={52} width="7" height="40" rx="2" fill={i % 2 ? "#f3d3d1" : "#fffaf3"} />
-          <path d={`M${x - 3.5} 60l7-5M${x - 3.5} 72l7-5M${x - 3.5} 84l7-5`} stroke="#c6a16b" strokeWidth="1.3" />
-          <line x1={x} y1={52} x2={x} y2={46} stroke="#5a3a2a" strokeWidth="1.2" />
-          <circle cx={x} cy={36} r="16" fill="url(#glow-g)" style={{ opacity: lit ? 1 : 0, transition: `opacity 0.6s ease ${i * 0.25}s` }} />
-          <path
-            className="flame"
-            style={{ animationDelay: `${i * -0.23}s`, opacity: lit ? 1 : 0, transition: `opacity 0.5s ease ${i * 0.25}s` }}
-            d={`M${x} 26c5 7 6 12 0 20-6-8-5-13 0-20Z`}
-            fill="url(#flame-g)"
-          />
-        </g>
-      ))}
-    </svg>
+    <div role="img" aria-label="A three-tier birthday cake with lit candles" className={className}>
+      <AsciiCanvas scene={scene} cols={COLS} rows={ROWS} fps={12} stillAt={3} />
+    </div>
   );
 }

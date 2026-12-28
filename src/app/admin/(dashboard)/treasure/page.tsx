@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { KeyRound, Plus, RotateCcw, ShieldCheck, ShieldAlert } from "lucide-react";
+import { KeyRound, Plus, RotateCcw, ShieldCheck, ShieldAlert } from "@/components/ui/icons";
 import { deleteStage, resetTreasureProgress, saveStage } from "@/app/admin/content-actions";
 import { ActionButton, ActionForm } from "@/components/admin/ActionForm";
 import { AdminPage, PlaceholderPill } from "@/components/admin/AdminPage";
@@ -19,7 +19,7 @@ function StageFields({ row, memories, nextNumber }: { row?: TreasureStageRow; me
       </div>
       <TextArea label="Clue" name="clue" required rows={3} maxLength={1500} defaultValue={row?.clue} />
       <TextField label="Hint (optional)" name="hint" maxLength={500} defaultValue={row?.hint} />
-      <div className="rounded-xl border border-gold/15 bg-gold/[0.04] p-4">
+      <div className="border border-gold/15 bg-gold/[0.04] p-4">
         <TextField
           label={row?.answer_hash ? "New answer (leave empty to keep the current one)" : "Answer"}
           name="answer"

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { arrive, travel } from "@/components/ascii/Journey";
 import { PrivateEntrance } from "@/components/private/PrivateEntrance";
 import { useMusic } from "@/components/private/music/MusicProvider";
 
@@ -20,6 +21,11 @@ export function PrivateGate({ authed, children }: { authed: boolean; children?: 
   const [entered, setEntered] = useState(authed);
   const showHub = entered && authed && Boolean(children);
 
+  // Open the curtain once her world is really there.
+  useEffect(() => {
+    if (showHub) arrive();
+  }, [showHub]);
+
   return (
     <AnimatePresence mode="wait">
       {showHub ? (
@@ -27,7 +33,7 @@ export function PrivateGate({ authed, children }: { authed: boolean; children?: 
           key="hub"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1.4, ease: "easeOut" }}
+          transition={{ duration: 0.3 }}
           className="w-full"
         >
           {children}
@@ -35,8 +41,8 @@ export function PrivateGate({ authed, children }: { authed: boolean; children?: 
       ) : (
         <motion.div
           key="entrance"
-          exit={{ opacity: 0, scale: 1.04, filter: "blur(10px)" }}
-          transition={{ duration: 0.9 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           className="flex w-full justify-center"
         >
           <PrivateEntrance
@@ -44,8 +50,10 @@ export function PrivateGate({ authed, children }: { authed: boolean; children?: 
             onEnter={() => {
               // Inside the click handler, so browsers allow the music to start.
               music.playFromGesture();
-              setEntered(true);
-              if (!authed) router.refresh();
+              travel("/private", () => {
+                setEntered(true);
+                if (!authed) router.refresh();
+              });
             }}
           />
         </motion.div>

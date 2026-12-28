@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inbox, Search } from "lucide-react";
+import { Inbox, Search } from "@/components/ui/icons";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { WishModerationCard } from "@/components/admin/WishModerationCard";
 import { getAdminStore, listWishesForAdmin } from "@/lib/data/admin";
@@ -38,13 +38,13 @@ export default async function AdminWishes({
       description="New wishes wait here until you approve them. Featured wishes appear on the birthday homepage."
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Filter wishes" className="flex flex-wrap gap-1 rounded-full bg-white/5 p-1">
+        <nav aria-label="Filter wishes" className="flex flex-wrap gap-1 bg-white/5 p-1">
           {filters.map((f) => (
             <Link
               key={f.value}
               href={`/admin/wishes?status=${f.value}`}
               aria-current={status === f.value ? "page" : undefined}
-              className={`inline-flex min-h-9 items-center rounded-full px-4 text-xs font-semibold transition ${
+              className={`inline-flex min-h-9 items-center px-4 text-xs font-semibold transition ${
                 status === f.value ? "bg-gold text-burgundy" : "text-ivory/60 hover:text-ivory"
               }`}
             >
@@ -71,7 +71,7 @@ export default async function AdminWishes({
           ))}
         </div>
       ) : (
-        <div className="mt-4 rounded-2xl border border-dashed border-white/10 p-10 text-center text-ivory/50">
+        <div className="mt-4 border border-dashed border-white/10 p-10 text-center text-ivory/50">
           <Inbox className="mx-auto size-6" aria-hidden />
           <p className="mt-3 text-sm">No {status === "all" ? "" : status} wishes{q ? ` matching “${q}”` : ""}.</p>
         </div>
@@ -79,9 +79,9 @@ export default async function AdminWishes({
 
       {pages > 1 && (
         <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-3 text-sm">
-          {page > 1 && <Link href={href({ page: page - 1 })} className="rounded-full border border-white/10 px-4 py-2 hover:border-gold/40">Previous</Link>}
+          {page > 1 && <Link href={href({ page: page - 1 })} className="border border-white/10 px-4 py-2 hover:border-gold/40">Previous</Link>}
           <span className="text-ivory/50">Page {page} of {pages}</span>
-          {page < pages && <Link href={href({ page: page + 1 })} className="rounded-full border border-white/10 px-4 py-2 hover:border-gold/40">Next</Link>}
+          {page < pages && <Link href={href({ page: page + 1 })} className="border border-white/10 px-4 py-2 hover:border-gold/40">Next</Link>}
         </nav>
       )}
     </AdminPage>
