@@ -4,14 +4,14 @@ import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
-import { Heart, ImagePlus, LoaderCircle, Send, X } from "lucide-react";
+import { Heart, ImagePlus, LoaderCircle, Send, X } from "@/components/ui/icons";
 import { submitWish } from "@/app/birthday/wishes/actions";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
 import { avatarPresets } from "@/data/public-content";
 import { wishSchema, type WishData, type WishInput } from "@/lib/validation/wish";
 
 const fieldClass =
-  "w-full rounded-2xl border border-wine/15 bg-white/80 px-4 py-3 text-base text-ink placeholder:text-ink/35 transition focus:border-gold focus:bg-white focus:ring-4 focus:ring-gold/15 focus:outline-none aria-[invalid=true]:border-rose-soft";
+  "w-full border border-wine/15 bg-white/80 px-4 py-3 text-base text-ink placeholder:text-ink/35 transition focus:border-gold focus:bg-white focus:ring-4 focus:ring-gold/15 focus:outline-none aria-[invalid=true]:border-rose-soft";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -105,7 +105,7 @@ export function WishForm() {
   };
 
   return (
-    <div className="glass-light relative rounded-[2rem] p-6 sm:p-9">
+    <div className="glass-light relative p-6 sm:p-9">
       <Confetti ref={confetti} />
       <AnimatePresence mode="wait">
         {result?.ok ? (
@@ -125,7 +125,7 @@ export function WishForm() {
             <button
               type="button"
               onClick={() => setResult(null)}
-              className="mt-6 inline-flex min-h-11 items-center rounded-full border border-wine/25 px-6 text-xs font-semibold tracking-[0.16em] text-wine uppercase transition hover:bg-white"
+              className="mt-6 inline-flex min-h-11 items-center border border-wine/25 px-6 text-xs font-semibold tracking-[0.06em] text-wine uppercase transition hover:bg-white"
             >
               Send another wish
             </button>
@@ -238,24 +238,24 @@ export function WishForm() {
                       }}
                       aria-pressed={active}
                       aria-label={preset.label}
-                      className={`grid size-12 place-items-center rounded-full bg-gradient-to-br text-xl transition ${preset.bg} ${
+                      className={`grid size-12 place-items-center border border-wine/40 bg-blush-light text-sm font-bold text-wine transition ${
                         active ? "scale-110 ring-2 ring-wine ring-offset-2 ring-offset-cream" : "opacity-70 hover:opacity-100"
                       }`}
                     >
-                      <span aria-hidden>{preset.emoji}</span>
+                      <span aria-hidden>{preset.glyph}</span>
                     </button>
                   );
                 })}
                 {photo ? (
                   <span className="relative">
                     {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the visitor's own photo */}
-                    <img src={photo.url} alt="Your photo" className="size-12 scale-110 rounded-full object-cover ring-2 ring-wine ring-offset-2 ring-offset-cream" />
-                    <button type="button" onClick={clearPhoto} aria-label="Remove photo" className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-wine text-cream">
+                    <img src={photo.url} alt="Your photo" className="size-12 scale-110 object-cover ring-2 ring-wine ring-offset-2 ring-offset-cream" />
+                    <button type="button" onClick={clearPhoto} aria-label="Remove photo" className="absolute -right-2 -top-2 grid size-6 place-items-center bg-wine text-cream">
                       <X className="size-3.5" />
                     </button>
                   </span>
                 ) : (
-                  <label className="grid size-12 cursor-pointer place-items-center rounded-full border border-dashed border-wine/30 text-wine/70 transition hover:border-wine hover:text-wine focus-within:ring-2 focus-within:ring-gold">
+                  <label className="grid size-12 cursor-pointer place-items-center border border-dashed border-wine/30 text-wine/70 transition hover:border-wine hover:text-wine focus-within:ring-2 focus-within:ring-gold">
                     <ImagePlus className="size-5" aria-hidden />
                     <span className="sr-only">Upload a photo</span>
                     <input
@@ -275,7 +275,7 @@ export function WishForm() {
             </fieldset>
 
             {result && !result.ok && (
-              <p role="alert" className="rounded-2xl bg-[#a3394d]/10 px-4 py-3 text-sm text-[#8a2f40]">
+              <p role="alert" className="bg-[#a3394d]/10 px-4 py-3 text-sm text-[#8a2f40]">
                 {result.message}
               </p>
             )}
@@ -283,7 +283,7 @@ export function WishForm() {
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-wine px-8 text-xs font-semibold tracking-[0.2em] text-cream uppercase shadow-[0_14px_40px_-14px_rgba(107,39,55,0.7)] transition hover:bg-[#7d2f42] disabled:opacity-70"
+              className="inline-flex min-h-12 items-center justify-center gap-2 bg-wine px-8 text-xs font-semibold tracking-[0.06em] text-cream uppercase transition hover:bg-[#7d2f42] disabled:opacity-70"
             >
               {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
               {pending ? "Sending" : "Send my wish"}

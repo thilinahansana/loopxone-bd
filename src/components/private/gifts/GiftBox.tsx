@@ -1,76 +1,75 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { Lock } from "lucide-react";
+import { useMemo } from "react";
+import { AsciiCanvas, type Scene } from "@/components/ascii/AsciiCanvas";
 
-const palettes = [
-  { body: "from-[#7a2f40] to-[#461c29]", lid: "from-[#8a3a4b] to-[#5a2232]" },
-  { body: "from-[#e8b4b0] to-[#c98a8f]", lid: "from-[#f3c4c4] to-[#d79a9a]" },
-  { body: "from-[#2b1018] to-[#160e13]", lid: "from-[#3a1621] to-[#211319]" },
-  { body: "from-[#f4e9dc] to-[#d8c3a5]", lid: "from-[#fbf3e6] to-[#e3d0b2]" },
+const COLS = 36;
+const ROWS = 20;
+const MID = 17;
+const PALETTES = [
+  { box: "#b0586a", fill: "#7a2f40", back: "#33131c", ch: ":" },
+  { box: "#e8b4b0", fill: "#a8757a", back: "#4a2a30", ch: "." },
+  { box: "#c6a16b", fill: "#7d5f38", back: "#2f2314", ch: "+" },
+  { box: "#f4e9dc", fill: "#8f8174", back: "#3a322d", ch: "'" },
 ];
+const RIBBON = "#e3c99a";
+const BOW = [" .-.   .-. ", "(   \\ /   )", " '-._X_.-' "];
 
-/** A gift box drawn with CSS: body, golden ribbon, lid and bow. */
-export function GiftBox({
-  variant,
-  open,
-  locked,
-}: {
-  variant: number;
-  open: boolean;
-  locked: boolean;
-}) {
-  const reduce = useReducedMotion();
-  const p = palettes[variant % palettes.length];
+/** A wrapped box. Opening lifts the lid away and lets the light out. */
+export function GiftBox({ variant, open, locked }: { variant: number; open: boolean; locked: boolean }) {
+  const scene = useMemo<Scene>(() => {
+    const p = PALETTES[variant % PALETTES.length];
+    let openedAt: number | null = null;
+    return (g, t) => {
+      if (open) openedAt ??= t;
+      const k = openedAt === null ? 0 : g.still ? 1 : Math.min(1, (t - openedAt) / 0.9);
+
+      // Light rising out of the box
+      if (k > 0.25) {
+        for (let i = 0; i < 26; i++) {
+          const life = (t * 0.55 + i * 0.137) % 1;
+          const spread = ((i * 7) % 13) - 6;
+          g.put(MID + spread * (0.6 + life * 1.5), 10 - life * 10, "*+:.'"[(i + Math.floor(t * 5)) % 5], life < 0.5 ? "#fff3dc" : RIBBON);
+        }
+      }
+
+      for (let y = 11; y < ROWS; y++) {
+        for (let x = 4; x <= 30; x++) {
+          g.back(x, y, p.back);
+          const edge = x === 4 || x === 30;
+          if (y === ROWS - 1) g.put(x, y, edge ? "+" : "-", p.box);
+          else if (edge) g.put(x, y, "|", p.box);
+          else if (Math.abs(x - MID) <= 1) g.put(x, y, "#", RIBBON);
+          else if ((x + y * 2) % 4 === 0) g.put(x, y, p.ch, p.fill);
+        }
+      }
+
+      const lift = Math.round(k * k * 13);
+      const slide = Math.round(k * 7);
+      if (k < 1) {
+        for (let y = 8; y <= 10; y++) {
+          for (let x = 2; x <= 32; x++) {
+            const edge = x === 2 || x === 32;
+            const ch = y === 9 ? (edge ? "|" : Math.abs(x - MID) <= 1 ? "#" : " ") : edge ? "+" : "-";
+            g.back(x + slide, y - lift, p.back);
+            g.put(x + slide, y - lift, ch, Math.abs(x - MID) <= 1 ? RIBBON : p.box);
+          }
+        }
+        const wiggle = openedAt === null && !locked && t % 4 < 0.4 ? (Math.floor(t * 12) % 2 ? 1 : -1) : 0;
+        BOW.forEach((row, i) => g.text(MID - 5 + slide + wiggle, 5 + i - lift, row, RIBBON));
+      } else {
+        g.text(4, 10, "+".padEnd(26, "-") + "+", p.box);
+      }
+
+      if (locked) {
+        ["  .--.  ", " .|  |. ", "+------+", "|  <3  |", "+------+"].forEach((row, i) => g.text(MID - 4, 12 + i, row, "#fff3dc"));
+      }
+    };
+  }, [variant, open, locked]);
 
   return (
-    <div className="relative mx-auto h-48 w-44 [perspective:800px] sm:h-52 sm:w-48">
-      {/* light escaping from the open box */}
-      <motion.div
-        aria-hidden
-        initial={false}
-        animate={{ opacity: open ? 1 : 0, scaleY: open ? 1 : 0.2 }}
-        transition={{ duration: 0.9, delay: open ? 0.25 : 0 }}
-        className="absolute bottom-[45%] left-1/2 h-48 w-40 origin-bottom -translate-x-1/2 bg-[conic-gradient(from_180deg_at_50%_100%,transparent_150deg,rgba(244,226,191,0.75)_170deg,rgba(255,250,235,0.95)_180deg,rgba(244,226,191,0.75)_190deg,transparent_210deg)] blur-[2px]"
-      />
-
-      {/* box body */}
-      <div className={`absolute bottom-0 left-1/2 h-[62%] w-[86%] -translate-x-1/2 rounded-md bg-gradient-to-br shadow-[0_30px_50px_-20px_rgba(0,0,0,0.8)] ${p.body}`}>
-        <span aria-hidden className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-gradient-to-r from-[#a8834f] via-[#f4e2bf] to-[#a8834f]" />
-        <span aria-hidden className="absolute inset-0 rounded-md bg-gradient-to-t from-black/20 to-transparent" />
-      </div>
-
-      {/* lid + bow */}
-      <motion.div
-        initial={false}
-        animate={
-          open
-            ? reduce
-              ? { y: -40, opacity: 0.4 }
-              : { y: -120, x: 30, rotate: 24, opacity: 0 }
-            : { y: 0, x: 0, rotate: 0, opacity: 1 }
-        }
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute bottom-[58%] left-1/2 h-[18%] w-full -translate-x-1/2"
-      >
-        <div className={`absolute inset-0 rounded-md bg-gradient-to-br shadow-[0_10px_20px_-10px_rgba(0,0,0,0.7)] ${p.lid}`}>
-          <span aria-hidden className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-gradient-to-r from-[#a8834f] via-[#f4e2bf] to-[#a8834f]" />
-        </div>
-        {/* bow */}
-        <div aria-hidden className="absolute -top-9 left-1/2 h-10 w-24 -translate-x-1/2">
-          <span className="absolute left-0 top-1 h-9 w-11 rotate-[-18deg] rounded-[50%_10%_50%_50%] border-[5px] border-[#c6a16b] bg-[#e3c99a]/30" />
-          <span className="absolute right-0 top-1 h-9 w-11 rotate-[18deg] rounded-[10%_50%_50%_50%] border-[5px] border-[#c6a16b] bg-[#e3c99a]/30" />
-          <span className="absolute left-1/2 top-4 size-5 -translate-x-1/2 rounded-full bg-gradient-to-br from-[#f4e2bf] to-[#a8834f] shadow" />
-        </div>
-      </motion.div>
-
-      {locked && (
-        <div className="absolute inset-x-0 bottom-[22%] flex justify-center">
-          <span className="grid size-12 place-items-center rounded-full border border-gold/50 bg-night/85 text-gold shadow-[0_0_30px_rgba(0,0,0,0.6)] backdrop-blur">
-            <Lock className="size-5" aria-hidden />
-          </span>
-        </div>
-      )}
+    <div className="mx-auto w-full max-w-60">
+      <AsciiCanvas scene={scene} cols={COLS} rows={ROWS} fps={16} stillAt={1} />
     </div>
   );
 }

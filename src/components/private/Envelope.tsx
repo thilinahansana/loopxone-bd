@@ -1,126 +1,148 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { WaxSeal } from "@/components/ui/Illustrations";
+import { useMemo } from "react";
+import { AsciiCanvas, CELL_ASPECT, type Scene } from "@/components/ascii/AsciiCanvas";
+import { blockText } from "@/components/ascii/font";
+
+const COLS = 54;
+const ENV_ROWS = 18;
+/** Empty rows above the envelope for the flap and the letter to rise into. */
+const HEADROOM = 11;
+const ROWS = ENV_ROWS + HEADROOM;
+const MID = (COLS - 1) / 2;
+const FLAP = 10;
+
+const C = {
+  edge: "#c6a16b",
+  body: "#6b2c3c",
+  fold: "#a37a4a",
+  lining: "#8a3a4b",
+  inside: "#160a10",
+  front: "#2b1119",
+  sheet: "#fbf3e6",
+  paper: "#a8834f",
+  ink: "#6b2737",
+  rule: "#c9b28c",
+  shine: "#fff3dc",
+  seal: "#d8949b",
+};
+
+const ease = (v: number) => {
+  const k = Math.min(1, Math.max(0, v));
+  return k * k * (3 - 2 * k);
+};
+
+const SEAL = [" .---. ", "(  L  )", " '---' "];
 
 /**
- * Burgundy envelope with a gold edge. `open` breaks the seal, folds the flap
- * back (showing its lining) and slides the letter (children) up out of the pocket.
- *
- * Layers, back to front:
- *   back panel → opened flap → letter → front pocket → closed flap → seal
- * The letter is taller than it looks: its lower part always stays tucked
- * inside the pocket, so no gap opens under it when it slides up.
+ * An envelope drawn with characters. `open` breaks the seal, folds the flap
+ * back and slides the letter up out of the pocket. The letter's lower part
+ * always stays behind the pocket, so the opening is never empty.
+ * `title` is set in block letters (up to about 8), `note` below it.
  */
-export function Envelope({ open, children }: { open: boolean; children?: React.ReactNode }) {
-  const ease = [0.65, 0, 0.35, 1] as const;
+export function Envelope({ open, title: heading, note }: { open: boolean; title: string; note: string }) {
+  const scene = useMemo<Scene>(() => {
+    const title = blockText(heading);
+    let openedAt: number | null = null;
+    return (g, t) => {
+      if (open) openedAt ??= t;
+      const since = openedAt === null ? 0 : g.still ? 60 : t - openedAt;
+      const top = HEADROOM;
+      const bottom = ROWS - 1;
+      // 1 = closed, 0 = edge-on, -1 = folded back.
+      const flap = 1 - 2 * ease(since / 0.9);
+      const rise = Math.round(ease((since - 0.8) / 1.1) * 9);
+      /** Row where the front pocket starts at column x. */
+      const pocket = (x: number) => top + (1 - Math.abs(x - MID) / MID) * (FLAP - 1);
+
+      // Inside of the envelope
+      for (let y = top + 1; y < bottom; y++) for (let x = 1; x < COLS - 1; x++) g.back(x, y, C.inside);
+
+      // Flap folded back: stands up behind the letter, wide at the fold
+      if (flap < -0.05) {
+        const h = -flap * FLAP;
+        for (let x = 0; x < COLS; x++) {
+          const tip = top - (1 - Math.abs(x - MID) / MID) * h;
+          for (let y = Math.ceil(tip); y < top; y++) if ((x + y * 2) % 4 === 0) g.put(x, y, ":", C.lining);
+          g.put(x, tip, x < MID ? "/" : "\\", C.edge);
+        }
+      }
+
+      // Letter
+      const lt = top + 1 - rise;
+      for (let y = lt; y < bottom; y++) {
+        for (let x = 5; x <= COLS - 6; x++) {
+          if (y > pocket(x)) continue;
+          g.back(x, y, C.sheet);
+          const side = x === 5 || x === COLS - 6;
+          const row = y - lt;
+          if (row === 0) g.put(x, y, side ? "." : "-", C.paper);
+          else if (side) g.put(x, y, "|", C.paper);
+          else if (row > 10 && row % 2 === 0 && x % 2 === 0) g.put(x, y, ".", C.rule);
+          else g.put(x, y, " ", C.paper);
+        }
+      }
+      const typed = openedAt === null ? 0 : Math.floor((since - 1.2) * 34);
+      title.forEach((row, i) => {
+        const x0 = Math.round(MID - (row.length - 1) / 2);
+        for (let c = 0; c < Math.min(typed, row.length); c++) if (row[c] === "#") g.put(x0 + c, lt + 2 + i, "#", C.ink);
+      });
+      const nx = Math.round(MID - (note.length - 1) / 2);
+      g.text(nx, lt + 8, note.slice(0, Math.max(0, typed - 44)), C.ink);
+
+      // Front pocket
+      for (let x = 0; x < COLS; x++) {
+        const start = pocket(x);
+        const seam = bottom - (1 - Math.abs(x - MID) / MID) * (ENV_ROWS - FLAP - 1);
+        for (let y = Math.ceil(start); y < bottom; y++) {
+          g.back(x, y, C.front);
+          g.put(x, y, y > seam ? ((x + y) % 2 ? "." : " ") : (x * 3 + y) % 5 === 0 ? "." : " ", C.body);
+        }
+        g.put(x, seam, x < MID ? "/" : "\\", C.fold);
+        g.put(x, start, x < MID ? "\\" : "/", C.edge);
+      }
+
+      // Flap still closed, covering the opening
+      if (flap > 0.05) {
+        const h = flap * FLAP;
+        for (let x = 0; x < COLS; x++) {
+          const tip = top + (1 - Math.abs(x - MID) / MID) * h;
+          for (let y = top + 1; y < tip; y++) g.back(x, y, C.front);
+          for (let y = top + 1; y < tip; y++) g.put(x, y, (x + y * 2) % 4 === 0 ? ":" : " ", C.lining);
+          g.put(x, tip, x < MID ? "\\" : "/", C.edge);
+        }
+      }
+
+      // Frame: the top edge only shows while the letter is not in front of it
+      for (let y = top + 1; y < bottom; y++) {
+        g.put(0, y, "|", C.edge);
+        g.put(COLS - 1, y, "|", C.edge);
+      }
+      for (let x = 0; x < COLS; x++) {
+        const corner = x === 0 || x === COLS - 1;
+        g.put(x, bottom, corner ? "+" : "=", C.edge);
+        if (!rise || x < 5 || x > COLS - 6) g.put(x, top, corner ? "+" : "-", C.edge);
+      }
+
+      // Seal: whole, then flying apart
+      const sy = top + FLAP - 1;
+      if (!open) {
+        const glint = Math.floor(t * 3) % 9;
+        SEAL.forEach((row, i) => g.text(MID - 3, sy + i - 1, row, glint === i ? C.shine : C.seal));
+      } else if (since < 0.8) {
+        for (let i = 0; i < 14; i++) {
+          const a = (i / 14) * Math.PI * 2;
+          const d = since * 15;
+          g.put(MID + (Math.cos(a) * d) / CELL_ASPECT, sy + Math.sin(a) * d * 0.7 + since * since * 8, "*+.'"[i % 4], C.seal);
+        }
+      }
+    };
+  }, [heading, note, open]);
 
   return (
-    <div className="relative mx-auto aspect-[3/2] w-full max-w-[22rem] [perspective:1400px] sm:max-w-[26rem]">
-      {/* Glow */}
-      <div aria-hidden className="absolute inset-[-18%] -z-10 rounded-full bg-gold/15 blur-3xl animate-glow" />
-
-      {/* Back panel (the inside of the envelope) */}
-      <div className="absolute inset-0 rounded-[10px] bg-gradient-to-b from-[#24101a] to-[#160a10] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] ring-1 ring-gold/30" />
-
-      {/* Flap: outside face while closed, lining once folded back */}
-      <motion.div
-        initial={false}
-        animate={{ rotateX: open ? 180 : 0, zIndex: open ? 5 : 25 }}
-        transition={{ duration: 0.9, ease, zIndex: { delay: open ? 0.45 : 0, duration: 0 } }}
-        style={{ transformOrigin: "top center", transformStyle: "preserve-3d" }}
-        className="absolute inset-x-0 top-0 h-[62%]"
-      >
-        <svg viewBox="0 0 300 124" preserveAspectRatio="none" className="absolute inset-0 h-full w-full [backface-visibility:hidden]" aria-hidden>
-          <defs>
-            <linearGradient id="env-flap" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#5a2232" />
-              <stop offset="100%" stopColor="#3a1621" />
-            </linearGradient>
-          </defs>
-          <path d="M0 0 L300 0 L150 124 Z" fill="url(#env-flap)" />
-          <path d="M1.5 1 L150 122 L298.5 1" fill="none" stroke="url(#env-gold)" strokeWidth="1.2" opacity="0.85" />
-        </svg>
-        <svg
-          viewBox="0 0 300 124"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full [backface-visibility:hidden] [transform:rotateX(180deg)]"
-          aria-hidden
-        >
-          <defs>
-            <linearGradient id="env-lining" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#6e2c3d" />
-              <stop offset="100%" stopColor="#4a1b28" />
-            </linearGradient>
-            <pattern id="env-lining-dots" width="10" height="10" patternUnits="userSpaceOnUse">
-              <circle cx="5" cy="5" r="0.9" fill="#e3c99a" opacity="0.18" />
-            </pattern>
-          </defs>
-          {/* Drawn upside down on purpose: this face is flipped once by its own
-              rotateX(180deg) and again when the flap folds open, so it ends up
-              wide at the fold and pointing up, like the real inside of the flap. */}
-          <path d="M0 124 L300 124 L150 0 Z" fill="url(#env-lining)" />
-          <path d="M0 124 L300 124 L150 0 Z" fill="url(#env-lining-dots)" />
-          <path d="M1.5 123 L150 2 L298.5 123" fill="none" stroke="url(#env-gold)" strokeWidth="1.2" opacity="0.85" />
-        </svg>
-      </motion.div>
-
-      {/* The letter. Clipped at the envelope's bottom edge only, so it can rise above the top. */}
-      <div className="absolute inset-0 z-10 [clip-path:inset(-200%_0_0_0_round_10px)]">
-        <motion.div
-          initial={false}
-          animate={{ y: open ? "-40%" : "0%" }}
-          transition={{ duration: 1.2, delay: open ? 0.75 : 0, ease }}
-          className="absolute inset-x-[6%] top-[6%] h-[130%] rounded-md bg-gradient-to-b from-[#fdf7ec] via-[#f7ecda] to-[#efe0c8] px-5 pt-5 text-center text-burgundy shadow-[0_-12px_30px_-18px_rgba(0,0,0,0.55)]"
-        >
-          {children}
-          {/* Faint ruled lines on the part that stays in the pocket */}
-          <div aria-hidden className="absolute inset-x-6 bottom-6 top-[45%] bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_17px,rgba(143,108,60,0.16)_17px,rgba(143,108,60,0.16)_18px)]" />
-        </motion.div>
-      </div>
-
-      {/* Front pocket: side flaps meet below the opening, bottom flap overlaps them */}
-      <svg viewBox="0 0 300 200" preserveAspectRatio="none" className="absolute inset-0 z-20 h-full w-full" aria-hidden>
-        <defs>
-          <linearGradient id="env-gold" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#8f6c3c" />
-            <stop offset="50%" stopColor="#f4e2bf" />
-            <stop offset="100%" stopColor="#8f6c3c" />
-          </linearGradient>
-          <linearGradient id="env-side-l" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#3d1622" />
-            <stop offset="100%" stopColor="#4d1d2b" />
-          </linearGradient>
-          <linearGradient id="env-side-r" x1="1" y1="0" x2="0" y2="0">
-            <stop offset="0%" stopColor="#3d1622" />
-            <stop offset="100%" stopColor="#4d1d2b" />
-          </linearGradient>
-          <linearGradient id="env-bottom" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor="#2a0f17" />
-            <stop offset="100%" stopColor="#521f2e" />
-          </linearGradient>
-        </defs>
-        {/* Side flaps run down to the bottom centre so nothing shows between them and the bottom flap */}
-        <path d="M0 0 L150 112 L150 200 L0 200 Z" fill="url(#env-side-l)" />
-        <path d="M300 0 L150 112 L150 200 L300 200 Z" fill="url(#env-side-r)" />
-        <path d="M0 200 L150 124 L300 200 Z" fill="url(#env-bottom)" />
-        {/* Fold lines and outer edge (sides + bottom only, never across the letter) */}
-        <path d="M0.8 0.8 L150 112 L299.2 0.8" fill="none" stroke="url(#env-gold)" strokeWidth="1" opacity="0.55" />
-        <path d="M1 199 L150 124 L299 199" fill="none" stroke="url(#env-gold)" strokeWidth="1" opacity="0.65" />
-        <path d="M1 1 L1 191 Q1 199 9 199 L291 199 Q299 199 299 191 L299 1" fill="none" stroke="url(#env-gold)" strokeWidth="1.2" opacity="0.6" />
-      </svg>
-
-      {/* Wax seal */}
-      <div className="absolute left-1/2 top-[62%] z-40 -translate-x-1/2 -translate-y-1/2">
-        <motion.div
-          initial={false}
-          animate={open ? { scale: 1.3, opacity: 0, rotate: -25, y: -10 } : { scale: 1, opacity: 1, rotate: 0, y: 0 }}
-          transition={{ duration: 0.55, ease }}
-          className="drop-shadow-[0_8px_16px_rgba(0,0,0,0.55)]"
-        >
-          <WaxSeal size={76} />
-        </motion.div>
-      </div>
+    <div className="relative mx-auto w-full max-w-[25rem]">
+      <p className="sr-only">{heading}, {note}</p>
+      <AsciiCanvas scene={scene} cols={COLS} rows={ROWS} fps={24} stillAt={0} />
     </div>
   );
 }

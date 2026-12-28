@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { Check, LoaderCircle, Trash2 } from "lucide-react";
+import { Check, LoaderCircle, Trash2 } from "@/components/ui/icons";
 import { idleState, type ActionState } from "@/lib/admin/action-state";
 
 type FormAction = (prev: ActionState, fd: FormData) => Promise<ActionState>;
@@ -99,7 +99,7 @@ export function ActionButton({
         type="button"
         onClick={click}
         disabled={pending}
-        className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition disabled:opacity-50 ${
+        className={`inline-flex min-h-10 items-center gap-1.5 border px-4 text-xs font-semibold transition disabled:opacity-50 ${
           tone === "danger"
             ? "border-white/10 text-ivory/55 hover:border-rose-300/40 hover:text-rose-200"
             : "border-gold/30 text-gold hover:bg-gold/10"

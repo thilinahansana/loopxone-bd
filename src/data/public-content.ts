@@ -30,12 +30,12 @@ export const exampleWishes = [
 ];
 
 export const avatarPresets = [
-  { id: "rose", label: "Rose", emoji: "🌹", bg: "from-[#f3d3d1] to-[#e2a9a8]" },
-  { id: "balloon", label: "Balloon", emoji: "🎈", bg: "from-[#fae9e6] to-[#f3c4c4]" },
-  { id: "cake", label: "Cake", emoji: "🎂", bg: "from-[#fbf6ef] to-[#efe0c8]" },
-  { id: "star", label: "Star", emoji: "✨", bg: "from-[#f4e2bf] to-[#c6a16b]" },
-  { id: "heart", label: "Heart", emoji: "💖", bg: "from-[#f7d6d3] to-[#d48b94]" },
-  { id: "gift", label: "Gift", emoji: "🎁", bg: "from-[#efe0c8] to-[#e3c99a]" },
+  { id: "rose", label: "Rose", glyph: "@}-" },
+  { id: "balloon", label: "Balloon", glyph: "()~" },
+  { id: "cake", label: "Cake", glyph: "ii=" },
+  { id: "star", label: "Star", glyph: "*" },
+  { id: "heart", label: "Heart", glyph: "<3" },
+  { id: "gift", label: "Gift", glyph: "[+]" },
 ] as const;
 
 export type AvatarPresetId = (typeof avatarPresets)[number]["id"];

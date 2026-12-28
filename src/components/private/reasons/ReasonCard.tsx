@@ -1,6 +1,7 @@
 "use client";
 
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/ui/icons";
+import { blockText } from "@/components/ascii/font";
 import { REASON_CATEGORY_LABELS } from "@/lib/store/types";
 import type { Reason } from "@/lib/data/private";
 
@@ -27,20 +28,20 @@ export function ReasonCard({
           aria-label={`Reveal reason number ${reason.number}`}
           aria-hidden={flipped}
           tabIndex={flipped ? -1 : 0}
-          className="flip-face glass-dark flex flex-col items-center justify-center rounded-2xl text-center transition hover:shadow-[0_20px_50px_-20px_rgba(198,161,107,0.5)]"
+          className="flip-face glass-dark flex flex-col items-center justify-center text-center transition"
         >
-          <span aria-hidden className="pointer-events-none absolute inset-2 rounded-xl border border-gold/15" />
-          <span className={`text-gold-gradient font-serif font-light leading-none ${large ? "text-8xl" : "text-5xl"}`}>
-            {reason.number}
+          <span className={`text-gold-gradient font-serif font-light leading-none `}>
+            <span className="sr-only">{reason.number}</span>
+            <span aria-hidden className={`ascii-art leading-[0.8] ${large ? "text-2xl" : "text-sm"}`}>{blockText(String(reason.number)).join("\n")}</span>
           </span>
-          <span className="mt-3 px-3 text-[0.58rem] font-semibold tracking-[0.22em] text-ivory/45 uppercase">
+          <span className="mt-3 px-3 text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/45 uppercase">
             {REASON_CATEGORY_LABELS[reason.category]}
           </span>
           {reason.favorite && <Heart className="absolute right-3 top-3 size-3.5 fill-rose-soft text-rose-soft" aria-label="Favourite" />}
         </button>
 
         <div
-          className="flip-face flip-back flex flex-col rounded-2xl bg-gradient-to-br from-[#fbf3e6] to-[#efdfc6] p-4 text-left shadow-[0_20px_50px_-25px_rgba(0,0,0,0.8)]"
+          className="flip-face flip-back flex flex-col sheet p-2 text-left"
           aria-hidden={!flipped}
         >
           <div className="flex items-center justify-between">
@@ -51,7 +52,7 @@ export function ReasonCard({
               tabIndex={flipped ? 0 : -1}
               aria-pressed={reason.favorite}
               aria-label={reason.favorite ? "Remove from favourites" : "Add to favourites"}
-              className="grid size-9 place-items-center rounded-full text-rose-deep transition hover:bg-rose-deep/10"
+              className="grid size-9 place-items-center text-rose-deep transition hover:bg-rose-deep/10"
             >
               <Heart className={`size-4 ${reason.favorite ? "fill-rose-soft text-rose-soft" : ""}`} />
             </button>
@@ -63,11 +64,11 @@ export function ReasonCard({
             className="mt-1 flex-1 overflow-y-auto text-left"
             aria-label="Flip back"
           >
-            <p className={`font-serif leading-snug text-[#3b2026] italic ${large ? "text-2xl sm:text-3xl" : "text-[1.05rem]"} ${reason.placeholder ? "opacity-70" : ""}`}>
+            <p className={`font-serif leading-snug text-[#3b2026] italic ${large ? "text-xl sm:text-2xl" : "text-sm"} ${reason.placeholder ? "opacity-70" : ""}`}>
               {reason.text}
             </p>
           </button>
-          <span className="text-[0.55rem] font-semibold tracking-[0.2em] text-[#8f6c3c]/70 uppercase">
+          <span className="text-[0.7rem] font-semibold tracking-[0.06em] text-[#8f6c3c]/70 uppercase">
             {REASON_CATEGORY_LABELS[reason.category]}
           </span>
         </div>

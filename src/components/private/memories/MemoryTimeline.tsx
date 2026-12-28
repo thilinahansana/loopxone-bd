@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Camera, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowRight, Camera, ChevronLeft, ChevronRight, X } from "@/components/ui/icons";
+import { AsciiScene } from "@/components/ascii/AsciiScene";
+import { Decode } from "@/components/ascii/Decode";
 import { Ornament } from "@/components/ui/Ornament";
 import { Polaroid, formatMemoryDate } from "@/components/private/memories/Polaroid";
 import type { Memory } from "@/lib/data/private";
 
-const tilts = [-3, 2.5, -1.5, 3, -2.5, 1.5];
 
 export function MemoryTimeline({ memories }: { memories: Memory[] }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -38,8 +39,9 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
   return (
     <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 sm:pt-16">
       <header className="text-center">
-        <p className="text-[0.7rem] font-semibold tracking-[0.38em] text-gold uppercase">Chapter II</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl">Our Memories</h1>
+        <AsciiScene name="sea" className="-mx-4 mb-4 h-60 sm:mx-0 sm:h-96" />
+        <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter II</p>
+        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>Our Memories</Decode></h1>
         <Ornament className="mt-6" symbol="heart" />
         <p className="mx-auto mt-6 max-w-lg font-serif text-lg text-ivory/70 italic">
           Every little moment that brought us here. Tap a photo to hold it a little closer.
@@ -47,7 +49,7 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
       </header>
 
       {memories.length === 0 ? (
-        <div className="glass-dark mx-auto mt-14 max-w-md rounded-3xl p-10 text-center">
+        <div className="glass-dark mx-auto mt-14 max-w-md p-10 text-center">
           <Camera className="mx-auto size-8 text-gold/70" aria-hidden />
           <p className="mt-4 font-serif text-2xl text-ivory">Our memories are being gathered</p>
           <p className="mt-2 text-sm text-ivory/55">Photos will appear here soon.</p>
@@ -55,7 +57,7 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
       ) : (
         <ol className="relative mt-16">
           {/* the thread of time */}
-          <span aria-hidden className="absolute bottom-0 left-5 top-0 w-px bg-gradient-to-b from-transparent via-gold/45 to-transparent md:left-1/2" />
+          <span aria-hidden className="absolute bottom-0 left-5 top-0 w-0 border-l border-gold/50 md:left-1/2" />
           {memories.map((memory, i) => {
             const left = i % 2 === 0;
             return (
@@ -66,14 +68,14 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
                     memory.milestone ? "size-5" : "size-3"
                   }`}
                 >
-                  <span className={`rounded-full ${memory.milestone ? "size-5 bg-gold shadow-[0_0_20px_rgba(198,161,107,0.8)]" : "size-3 bg-gold/70"}`} />
+                  <span className="bg-night px-1 leading-none font-bold text-gold">{memory.milestone ? "<3" : "+"}</span>
                 </span>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 50, rotate: left ? -6 : 6 }}
-                  whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                  initial={{ opacity: 0, y: 50 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.5, ease: (t) => Math.ceil(t * 9) / 9 }}
                   className={left ? "md:col-start-1 md:pr-4" : "md:col-start-2 md:pl-4"}
                 >
                   <button
@@ -82,7 +84,7 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
                     className="group block w-full max-w-sm text-left md:mx-auto"
                     aria-label={`Open memory: ${memory.title}`}
                   >
-                    <Polaroid memory={memory} tilt={tilts[i % tilts.length]} />
+                    <Polaroid memory={memory} />
                   </button>
                   {memory.description && (
                     <p className="mt-6 max-w-sm font-serif text-lg leading-relaxed text-ivory/75 italic md:mx-auto">
@@ -99,7 +101,7 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
       <div className="mt-6 flex justify-center">
         <Link
           href="/private/music"
-          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/40 px-8 text-xs font-semibold tracking-[0.24em] text-ivory uppercase transition hover:bg-gold/10"
+          className="inline-flex min-h-12 items-center gap-2 border border-gold/40 px-8 text-xs font-semibold tracking-[0.06em] text-ivory uppercase transition hover:bg-gold/10"
         >
           Next: Our Music <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -114,7 +116,7 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0d0709]/92 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0d0709]/92 p-4"
             onClick={close}
           >
             <motion.figure
@@ -139,34 +141,34 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
                   src={current.imageUrl}
                   alt={current.title}
                   draggable={false}
-                  className="max-h-[68dvh] w-auto rounded-md object-contain shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)] ring-8 ring-[#fbf7f0]"
+                  className="max-h-[68dvh] w-auto object-contain ring-8 ring-[#fbf7f0]"
                 />
               ) : (
-                <div className="grid aspect-[4/5] w-full max-w-xs place-items-center rounded-md bg-gradient-to-br from-[#3a1621] to-[#1d0c12] ring-8 ring-[#fbf7f0]">
+                <div className="grid aspect-[4/5] w-full max-w-xs place-items-center bg-[#1d0c12] ring-8 ring-[#fbf7f0]">
                   <Camera className="size-10 text-gold/50" aria-hidden />
                 </div>
               )}
               <figcaption className="mt-6 max-w-xl text-center">
                 <p className="font-script text-4xl text-gold-light">{current.title}</p>
                 {formatMemoryDate(current.date) && (
-                  <p className="mt-1 text-xs tracking-[0.25em] text-ivory/50 uppercase">{formatMemoryDate(current.date)}</p>
+                  <p className="mt-1 text-xs tracking-[0.06em] text-ivory/50 uppercase">{formatMemoryDate(current.date)}</p>
                 )}
                 {current.description && <p className="mt-3 font-serif text-lg text-ivory/80 italic">{current.description}</p>}
               </figcaption>
             </motion.figure>
 
-            <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 grid size-11 place-items-center rounded-full bg-white/10 text-ivory hover:bg-white/20">
+            <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 grid size-11 place-items-center bg-white/10 text-ivory hover:bg-white/20">
               <X className="size-5" />
             </button>
             {memories.length > 1 && (
               <>
-                <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous memory" className="absolute left-3 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-ivory hover:bg-white/20 sm:grid">
+                <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous memory" className="absolute left-3 top-1/2 hidden size-12 -translate-y-1/2 place-items-center bg-white/10 text-ivory hover:bg-white/20 sm:grid">
                   <ChevronLeft className="size-5" />
                 </button>
-                <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Next memory" className="absolute right-3 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-ivory hover:bg-white/20 sm:grid">
+                <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Next memory" className="absolute right-3 top-1/2 hidden size-12 -translate-y-1/2 place-items-center bg-white/10 text-ivory hover:bg-white/20 sm:grid">
                   <ChevronRight className="size-5" />
                 </button>
-                <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs tracking-[0.3em] text-ivory/40">
+                <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs tracking-[0.06em] text-ivory/40">
                   {(open ?? 0) + 1} / {memories.length}
                 </p>
               </>

@@ -1,27 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope, Pinyon_Script } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
+import { Journey } from "@/components/ascii/Journey";
 import { MotionProvider } from "@/components/animations/MotionProvider";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
+const mono = IBM_Plex_Mono({
+  variable: "--font-mono-face",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-const pinyon = Pinyon_Script({
-  variable: "--font-pinyon",
-  subsets: ["latin"],
-  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -43,9 +30,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${manrope.variable} ${pinyon.variable}`}>
-      <body className="min-h-dvh bg-night text-ivory antialiased">
+    <html lang="en" className={mono.variable} suppressHydrationWarning>
+      <body className="theme-night min-h-dvh bg-night text-ivory antialiased">
         <MotionProvider>{children}</MotionProvider>
+        <Journey />
       </body>
     </html>
   );

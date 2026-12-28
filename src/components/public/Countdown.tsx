@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import { blockText } from "@/components/ascii/font";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
 import { birthdayDate, getBirthdayPhase, type BirthdayPhase } from "@/data/site";
 
@@ -18,9 +19,9 @@ function partsUntil(target: number, now: number): Parts {
 }
 
 /**
- * Countdown to January 5, 2027 (Sri Lanka time). Switches to a celebration
- * with confetti on the day. Renders placeholder digits on the server so the
- * layout never shifts and there is no hydration mismatch.
+ * Countdown to January 5, 2027 (Sri Lanka time). It stops at 00 00 00 00 when
+ * the day arrives and stays there, with a celebration message underneath.
+ * Placeholder digits render on the server so the layout never shifts.
  */
 export function Countdown() {
   const [now, setNow] = useState<number | null>(null);
@@ -55,53 +56,44 @@ export function Countdown() {
   return (
     <div className="w-full">
       <Confetti ref={confetti} />
-      <AnimatePresence mode="wait">
-        {phase === "today" ? (
+      <div className="mx-auto max-w-lg">
+        <p className="text-center text-[0.7rem] font-semibold tracking-[0.06em] text-wine/70 uppercase">
+          {phase === "today" ? "It’s finally here" : phase === "after" ? "Her day has come" : "Counting down to her day"}
+        </p>
+        <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-4" role="timer" aria-live="off">
+          {units.map((u) => (
+            <div key={u.label} className="glass-light py-2 text-center sm:py-4">
+              <span className="sr-only">{u.value ?? ""}</span>
+              <span aria-hidden className="ascii-art mx-auto w-max text-[0.6rem] leading-[0.8] text-wine sm:text-base sm:leading-[0.8]">
+                {blockText(u.value === undefined ? "--" : String(u.value).padStart(2, "0")).join("\n")}
+              </span>
+              <span className="mt-2 block text-[0.7rem] font-semibold tracking-[0.06em] text-ink/55 uppercase sm:text-[0.7rem]">
+                {u.label}
+              </span>
+            </div>
+          ))}
+        </div>
+        {phase === "today" && (
           <motion.div
-            key="today"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="glass-light mx-auto max-w-md rounded-3xl px-6 py-6 text-center"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="glass-light mt-5 px-4 py-4 text-center"
           >
-            <p className="text-[0.68rem] font-semibold tracking-[0.3em] text-wine/70 uppercase">It’s finally here</p>
-            <p className="mt-2 font-serif text-3xl text-wine sm:text-4xl">Today is My Love’s birthday! 🎉</p>
+            <p className="text-2xl text-wine sm:text-3xl">Today is My Love’s birthday! {"\\o/"}</p>
             <button
               type="button"
               onClick={() => confetti.current?.burst()}
-              className="mt-4 inline-flex min-h-11 items-center rounded-full bg-wine px-6 text-xs font-semibold tracking-[0.2em] text-cream uppercase transition hover:bg-[#7d2f42]"
+              className="mt-4 inline-flex min-h-11 items-center bg-wine px-6 text-xs font-semibold tracking-[0.06em] text-cream uppercase transition hover:bg-ink"
             >
               Throw more confetti
             </button>
           </motion.div>
-        ) : phase === "after" ? (
-          <motion.div
-            key="after"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="glass-light mx-auto max-w-md rounded-3xl px-6 py-6 text-center"
-          >
-            <p className="font-serif text-2xl text-wine">Thank you for celebrating My Love with us 💛</p>
-          </motion.div>
-        ) : (
-          <motion.div key="before" className="mx-auto max-w-lg">
-            <p className="text-center text-[0.68rem] font-semibold tracking-[0.3em] text-wine/70 uppercase">
-              Counting down to her day
-            </p>
-            <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-4" role="timer" aria-live="off">
-              {units.map((u) => (
-                <div key={u.label} className="glass-light rounded-2xl px-1 py-3 text-center sm:py-4">
-                  <span className="block font-serif text-3xl leading-none font-medium text-wine tabular-nums sm:text-5xl">
-                    {u.value === undefined ? "--" : String(u.value).padStart(2, "0")}
-                  </span>
-                  <span className="mt-2 block text-[0.6rem] font-semibold tracking-[0.18em] text-ink/55 uppercase sm:text-[0.65rem]">
-                    {u.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
         )}
-      </AnimatePresence>
+        {phase === "after" && (
+          <p className="mt-5 text-center text-xl text-wine">Thank you for celebrating My Love with us {"<3"}</p>
+        )}
+      </div>
     </div>
   );
 }

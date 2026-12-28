@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { FileAudio, FileVideo, ImageIcon, LoaderCircle, Upload, X } from "lucide-react";
+import { FileAudio, FileVideo, ImageIcon, LoaderCircle, Upload, X } from "@/components/ui/icons";
 import { requestUpload } from "@/app/admin/content-actions";
 import { acceptFor, MEDIA_KINDS, UPLOAD_TARGETS, type UploadTarget } from "@/lib/storage/media-types";
 
@@ -116,8 +116,8 @@ export function MediaField({
       )}
       {durationName && <input type="hidden" name={durationName} value={duration ?? ""} />}
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3">
-        <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/5 text-ivory/30">
+      <div className="flex flex-wrap items-center gap-3 border border-white/10 bg-black/20 p-3">
+        <div className="grid size-20 shrink-0 place-items-center overflow-hidden bg-white/5 text-ivory/30">
           {path && preview && kind === "image" ? (
             // eslint-disable-next-line @next/next/no-img-element -- admin preview of private media
             <img src={preview} alt="" className="size-full object-cover" />
@@ -128,11 +128,11 @@ export function MediaField({
         <div className="min-w-0 flex-1">
           {path && preview && kind === "audio" && <audio src={preview} controls preload="none" className="h-9 w-full max-w-xs" />}
           {path && preview && kind === "video" && (
-            <video src={preview} controls preload="metadata" className="max-h-32 rounded-lg" />
+            <video src={preview} controls preload="metadata" className="max-h-32" />
           )}
           {!path && <p className="text-xs text-ivory/45">No file yet</p>}
           <div className="mt-2 flex flex-wrap gap-2">
-            <label className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-gold/30 px-3.5 text-xs font-semibold text-gold hover:bg-gold/10 focus-within:ring-2 focus-within:ring-gold ${busy ? "pointer-events-none opacity-50" : ""}`}>
+            <label className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 border border-gold/30 px-3.5 text-xs font-semibold text-gold hover:bg-gold/10 focus-within:ring-2 focus-within:ring-gold ${busy ? "pointer-events-none opacity-50" : ""}`}>
               {busy ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : <Upload className="size-3.5" aria-hidden />}
               {busy ? "Uploading…" : path ? "Replace" : "Upload"}
               <input
@@ -148,7 +148,7 @@ export function MediaField({
               />
             </label>
             {path && !busy && (
-              <button type="button" onClick={() => { setPath(""); setPreview(null); setDims(null); setDuration(null); }} className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-xs text-ivory/50 hover:text-rose-200">
+              <button type="button" onClick={() => { setPath(""); setPreview(null); setDims(null); setDuration(null); }} className="inline-flex min-h-9 items-center gap-1 px-3 text-xs text-ivory/50 hover:text-rose-200">
                 <X className="size-3.5" aria-hidden /> Remove
               </button>
             )}

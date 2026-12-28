@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClickBlooms } from "@/components/ascii/ClickBlooms";
 import { MusicProvider } from "@/components/private/music/MusicProvider";
 import { MiniPlayer } from "@/components/private/music/MiniPlayer";
 
@@ -20,6 +21,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
     <MusicProvider>
       {children}
       <MiniPlayer />
+      <ClickBlooms />
     </MusicProvider>
   );
 }

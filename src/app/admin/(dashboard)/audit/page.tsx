@@ -17,7 +17,7 @@ export default async function AdminAudit({ searchParams }: { searchParams: Promi
       {rows.length === 0 ? (
         <p className="text-sm text-ivory/45">Nothing recorded yet.</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/5">
+        <div className="overflow-x-auto border border-white/5">
           <table className="w-full min-w-[36rem] text-left text-sm">
             <thead className="bg-white/[0.03] text-xs text-ivory/50">
               <tr>
@@ -47,9 +47,9 @@ export default async function AdminAudit({ searchParams }: { searchParams: Promi
       )}
       {pages > 1 && (
         <nav aria-label="Pagination" className="mt-6 flex items-center justify-center gap-3 text-sm">
-          {page > 1 && <Link href={`/admin/audit?page=${page - 1}`} className="rounded-full border border-white/10 px-4 py-2">Newer</Link>}
+          {page > 1 && <Link href={`/admin/audit?page=${page - 1}`} className="border border-white/10 px-4 py-2">Newer</Link>}
           <span className="text-ivory/50">Page {page} of {pages}</span>
-          {page < pages && <Link href={`/admin/audit?page=${page + 1}`} className="rounded-full border border-white/10 px-4 py-2">Older</Link>}
+          {page < pages && <Link href={`/admin/audit?page=${page + 1}`} className="border border-white/10 px-4 py-2">Older</Link>}
         </nav>
       )}
     </AdminPage>

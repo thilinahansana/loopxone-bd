@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Share2 } from "lucide-react";
+import { Check, Copy, Share2 } from "@/components/ui/icons";
 
 /** Copy-link and native share for the public birthday page. */
 export function ShareButtons({ path = "/birthday", className = "" }: { path?: string; className?: string }) {
@@ -34,7 +34,7 @@ export function ShareButtons({ path = "/birthday", className = "" }: { path?: st
     try {
       await navigator.share({
         title: "Happy Birthday, My Love!",
-        text: "Join us in celebrating My Love’s birthday and leave her a wish 💖",
+        text: "Join us in celebrating My Love’s birthday and leave her a wish <3",
         url: url(),
       });
     } catch {
@@ -47,7 +47,7 @@ export function ShareButtons({ path = "/birthday", className = "" }: { path?: st
       <button
         type="button"
         onClick={copy}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-wine/25 bg-white/60 px-5 text-xs font-semibold tracking-[0.16em] text-wine uppercase transition hover:border-wine/50 hover:bg-white"
+        className="inline-flex min-h-11 items-center gap-2 border border-wine/25 bg-white/60 px-5 text-xs font-semibold tracking-[0.06em] text-wine uppercase transition hover:border-wine/50 hover:bg-white"
       >
         {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
         <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
@@ -56,7 +56,7 @@ export function ShareButtons({ path = "/birthday", className = "" }: { path?: st
         <button
           type="button"
           onClick={share}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-wine px-5 text-xs font-semibold tracking-[0.16em] text-cream uppercase transition hover:bg-[#7d2f42]"
+          className="inline-flex min-h-11 items-center gap-2 bg-wine px-5 text-xs font-semibold tracking-[0.06em] text-cream uppercase transition hover:bg-[#7d2f42]"
         >
           <Share2 className="size-4" aria-hidden />
           Share

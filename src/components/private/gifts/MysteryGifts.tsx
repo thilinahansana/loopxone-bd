@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Map as MapIcon, X } from "lucide-react";
+import { ArrowRight, Map as MapIcon, X } from "@/components/ui/icons";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
+import { Decode } from "@/components/ascii/Decode";
 import { Ornament } from "@/components/ui/Ornament";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import { GiftBox } from "@/components/private/gifts/GiftBox";
@@ -56,8 +57,8 @@ export function MysteryGifts({ gifts }: { gifts: Gift[] }) {
     <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 sm:pt-16">
       <Confetti ref={confetti} />
       <header className="text-center">
-        <p className="text-[0.7rem] font-semibold tracking-[0.38em] text-gold uppercase">Chapter VI</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl">Mystery Gifts</h1>
+        <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter VI</p>
+        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>Mystery Gifts</Decode></h1>
         <Ornament className="mt-6" symbol="heart" />
         <p className="mx-auto mt-6 max-w-lg font-serif text-lg text-ivory/70 italic">
           Four little boxes, each holding a piece of my heart. Some only open once the treasure is found.
@@ -72,13 +73,13 @@ export function MysteryGifts({ gifts }: { gifts: Gift[] }) {
               <motion.button
                 type="button"
                 onClick={(e) => openGift(gift, e)}
-                whileHover={reduce || gift.locked ? undefined : { rotate: [0, -3, 3, -2, 0], transition: { duration: 0.6 } }}
+                whileHover={reduce || gift.locked ? undefined : { y: [0, -4, 0, -4, 0], transition: { duration: 0.6 } }}
                 whileTap={{ scale: 0.97 }}
                 aria-label={gift.locked ? `Gift ${gift.number}, locked until the treasure hunt is finished` : isOpen ? `Read gift ${gift.number}: ${gift.title}` : `Open gift ${gift.number}`}
-                className={`group w-full rounded-3xl pb-4 pt-12 transition ${gift.locked ? "cursor-not-allowed opacity-75" : "hover:bg-white/[0.03]"}`}
+                className={`group w-full pb-4 pt-12 transition ${gift.locked ? "cursor-not-allowed opacity-75" : "hover:bg-white/[0.03]"}`}
               >
                 <GiftBox variant={i} open={isOpen} locked={gift.locked} />
-                <p className="mt-6 text-[0.65rem] font-semibold tracking-[0.3em] text-gold uppercase">Gift {gift.number}</p>
+                <p className="mt-6 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Gift {gift.number}</p>
                 <p className="mt-1 font-serif text-2xl text-ivory">{isOpen ? gift.title : (gift.teaser ?? "A little mystery")}</p>
                 <p className="mt-2 text-xs text-ivory/45">
                   {gift.locked ? "Locked · finish the treasure hunt" : isOpen ? "Tap to read again" : "Tap to open"}
@@ -98,11 +99,11 @@ export function MysteryGifts({ gifts }: { gifts: Gift[] }) {
 
       <div className="mt-14 flex flex-wrap justify-center gap-3">
         {gifts.some((g) => g.locked) && (
-          <Link href="/private/treasure-hunt" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/40 px-7 text-xs font-semibold tracking-[0.22em] text-ivory uppercase hover:bg-gold/10">
+          <Link href="/private/treasure-hunt" className="inline-flex min-h-12 items-center gap-2 border border-gold/40 px-7 text-xs font-semibold tracking-[0.06em] text-ivory uppercase hover:bg-gold/10">
             <MapIcon className="size-4" aria-hidden /> Go to the treasure hunt
           </Link>
         )}
-        <Link href="/private/finale" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-8 text-xs font-bold tracking-[0.24em] text-burgundy uppercase">
+        <Link href="/private/finale" className="inline-flex min-h-12 items-center gap-2 bg-gold px-8 text-xs font-bold tracking-[0.06em] text-burgundy uppercase">
           The Finale <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
@@ -117,7 +118,7 @@ export function MysteryGifts({ gifts }: { gifts: Gift[] }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setReading(null)}
-            className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#0d0709]/90 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#0d0709]/90 p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.85, y: 40 }}
@@ -125,18 +126,17 @@ export function MysteryGifts({ gifts }: { gifts: Gift[] }) {
               exit={{ opacity: 0, scale: 0.92 }}
               transition={{ type: "spring", stiffness: 180, damping: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative my-auto w-full max-w-lg rounded-[6px] bg-[radial-gradient(ellipse_at_top,#fffaf1_0%,#f3e5cd_100%)] px-7 py-12 text-center text-[#3b2026] shadow-[0_50px_120px_-40px_rgba(0,0,0,0.95)] sm:px-12"
+              className="sheet relative my-auto w-full max-w-lg px-5 py-10 text-center sm:px-10"
             >
-              <span aria-hidden className="pointer-events-none absolute inset-3 rounded-[3px] border border-[#c6a16b]/45" />
-              <button type="button" onClick={() => setReading(null)} aria-label="Close" className="absolute right-4 top-4 grid size-10 place-items-center rounded-full text-[#8f6c3c] hover:bg-[#8f6c3c]/10">
+              <button type="button" onClick={() => setReading(null)} aria-label="Close" className="absolute right-4 top-4 grid size-10 place-items-center text-[#8f6c3c] hover:bg-[#8f6c3c]/10">
                 <X className="size-5" />
               </button>
-              <p className="text-[0.65rem] font-semibold tracking-[0.35em] text-[#8f6c3c] uppercase">Gift {reading.number}</p>
+              <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-[#8f6c3c] uppercase">Gift {reading.number}</p>
               <h2 className="mt-2 font-script text-5xl text-rose-deep">{reading.title}</h2>
               {reading.placeholder && <PlaceholderBadge tone="light" className="mt-3" />}
               {reading.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- private, cookie-authenticated media
-                <img src={reading.imageUrl} alt="" className="mx-auto mt-6 max-h-72 rounded-md object-cover shadow-lg ring-4 ring-white" />
+                <img src={reading.imageUrl} alt="" className="mx-auto mt-6 max-h-72 object-cover ring-4 ring-white" />
               )}
               <p className="mt-6 font-serif text-xl leading-relaxed whitespace-pre-line italic">{reading.message}</p>
             </motion.div>

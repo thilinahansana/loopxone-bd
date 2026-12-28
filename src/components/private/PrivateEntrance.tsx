@@ -2,9 +2,11 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Eye, EyeOff, KeyRound, LoaderCircle } from "lucide-react";
+import { Eye, EyeOff, KeyRound, LoaderCircle } from "@/components/ui/icons";
 import { unlockPrivateWorld } from "@/app/private/actions";
 import { initialAuthState } from "@/lib/validation/auth";
+import { AsciiRose } from "@/components/ascii/AsciiRose";
+import { Decode } from "@/components/ascii/Decode";
 import { Envelope } from "@/components/private/Envelope";
 import { Ornament } from "@/components/ui/Ornament";
 import { site } from "@/data/site";
@@ -36,16 +38,20 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
 
   return (
     <div className="relative flex w-full max-w-lg flex-col items-center text-center">
+      {/* Hidden behind the envelope as a bud; the right secret word makes it bloom. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 opacity-60">
+        <AsciiRose bloom={unlocked} cell={13} size={0.72} centerY={0.58} />
+      </div>
       {/* The title fades but keeps its space, so the letter rises into it instead of off the screen. */}
       <motion.div
             aria-hidden={unlocked}
-            animate={unlocked ? { opacity: 0, y: -16, filter: "blur(6px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+            animate={unlocked ? { opacity: 0, y: -16 } : { opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className={unlocked ? "pointer-events-none" : undefined}
           >
             <motion.p
-              initial={{ opacity: 0, letterSpacing: "0.6em" }}
-              animate={{ opacity: 1, letterSpacing: "0.38em" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
               className="text-[0.7rem] font-semibold text-gold uppercase sm:text-xs"
             >
@@ -57,8 +63,7 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
               transition={{ duration: 1.2, delay: 0.3 }}
               className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"
             >
-              For{" "}
-              <span className="text-gold-gradient animate-shimmer font-script text-[1.3em]">My Love</span>
+              <Decode>For My Love</Decode>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0 }}
@@ -74,13 +79,9 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
         initial={{ opacity: 0, scale: 0.92, y: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 1.2, delay: unlocked ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-12 w-full px-2"
+        className="-mt-6 w-full px-2"
       >
-        <Envelope open={unlocked}>
-          <p className="font-script text-3xl text-rose-deep sm:text-4xl">My Love,</p>
-          <div className="mx-auto mt-2 h-px w-2/3 bg-gradient-to-r from-transparent via-gold to-transparent" />
-          <p className="mt-2 font-serif text-sm text-burgundy/70 italic">open me slowly…</p>
-        </Envelope>
+        <Envelope open={unlocked} title="My Love" note="open me slowly..." />
       </motion.div>
 
       <AnimatePresence mode="wait">
@@ -92,17 +93,17 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.8, delay: 1.3 }}
-            className="mt-12 w-full max-w-sm"
+            className="mt-8 w-full max-w-sm"
             noValidate
           >
-            <label htmlFor="secret" className="text-[0.7rem] font-semibold tracking-[0.3em] text-ivory/60 uppercase">
+            <label htmlFor="secret" className="text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/60 uppercase">
               Whisper the secret word
             </label>
             <motion.div
               key={shakeKey}
               animate={shakeKey ? { x: [0, -10, 10, -7, 7, -3, 0] } : undefined}
               transition={{ duration: 0.5 }}
-              className="glass-dark mt-3 flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-5"
+              className="glass-dark mt-3 flex items-center gap-2 py-1.5 pr-1.5 pl-5"
             >
               <KeyRound className="size-4 shrink-0 text-gold/80" aria-hidden />
               <input
@@ -119,12 +120,12 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
                 aria-invalid={state.status === "error"}
                 aria-describedby="secret-feedback"
                 className="min-w-0 flex-1 bg-transparent py-2 text-base text-ivory placeholder:text-ivory/30 focus:outline-none"
-                placeholder="••••••••"
+                placeholder="********"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="grid size-9 shrink-0 place-items-center rounded-full text-ivory/50 transition hover:text-gold"
+                className="grid size-9 shrink-0 place-items-center text-ivory/50 transition hover:text-gold"
                 aria-label={showPassword ? "Hide secret word" : "Show secret word"}
               >
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -132,7 +133,7 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
               <button
                 type="submit"
                 disabled={pending}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] bg-[length:200%_auto] px-5 text-[0.7rem] font-bold tracking-[0.2em] text-burgundy uppercase transition-all hover:bg-[position:100%_center] disabled:opacity-70"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 bg-gold px-5 text-[0.7rem] font-bold tracking-[0.06em] text-burgundy uppercase transition-all disabled:opacity-70"
               >
                 {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
                 {pending ? "Opening" : "Unlock"}
@@ -147,22 +148,22 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
             key="welcome"
             // Move keyboard focus to "Enter" once it has appeared, without scrolling the page.
             onAnimationComplete={() => enterRef.current?.focus({ preventScroll: true })}
-            initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, delay: 1.6 }}
-            className="mt-12 sm:mt-14"
+            className="glass-dark mt-6 px-4 py-5"
           >
             <Ornament symbol="heart" />
-            <h2 className="mt-6 font-serif text-3xl leading-snug font-light text-ivory sm:text-4xl">
+            <h2 className="mt-3 text-2xl leading-snug font-light text-ivory sm:text-3xl">
               Welcome to your little universe,{" "}
-              <span className="text-gold-gradient font-script text-[1.35em]">My Love.</span>
+              <span className="text-gold-gradient ">My Love.</span>
             </h2>
             <button
               type="button"
               onClick={enter}
               disabled={entering}
               ref={enterRef}
-              className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] bg-[length:200%_auto] px-10 text-xs font-bold tracking-[0.3em] text-burgundy uppercase shadow-[0_12px_40px_-12px_rgba(198,161,107,0.7)] transition-all hover:bg-[position:100%_center]"
+              className="mt-5 inline-flex min-h-12 items-center gap-2 bg-gold px-10 text-xs font-bold tracking-[0.06em] text-burgundy uppercase transition-all"
             >
               {entering ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
               Enter

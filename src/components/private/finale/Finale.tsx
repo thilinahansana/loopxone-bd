@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CalendarHeart, Camera, Film, Gift, Heart, RotateCcw, SkipForward, X } from "lucide-react";
+import { CalendarHeart, Camera, Film, Gift, Heart, RotateCcw, SkipForward, X } from "@/components/ui/icons";
+import { AsciiBanner } from "@/components/ascii/AsciiBanner";
+import { AsciiHeart } from "@/components/ascii/AsciiHeart";
+import { AsciiScene } from "@/components/ascii/AsciiScene";
+import { AsciiPhoto } from "@/components/ascii/AsciiPhoto";
+import { Decode } from "@/components/ascii/Decode";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
 import { Fireworks } from "@/components/animations/Fireworks";
 import { FloatingPetals } from "@/components/animations/FloatingPetals";
@@ -81,21 +86,23 @@ export function Finale({ data }: { data: FinaleData }) {
       <Fireworks active={step === 6 || surpriseOpen} intensity={surpriseOpen ? 1.3 : 1} />
       {at(2) && <FloatingPetals count={reduce ? 0 : 28} seed={99 + run} className="z-[4]" />}
 
-      {/* golden light */}
+      {/* A heart beats in the dark, then steps back behind the words */}
       <motion.div
         aria-hidden
         key={`glow-${run}`}
-        initial={{ opacity: 0, scale: 0.3 }}
-        animate={{ opacity: finale ? 0.5 : 1, scale: at(1) ? 2.4 : 1 }}
-        transition={{ duration: 2.4, ease: "easeOut" }}
-        className="pointer-events-none fixed left-1/2 top-1/3 -z-0 size-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,226,170,0.85)_0%,rgba(198,161,107,0.35)_40%,transparent_70%)] blur-xl"
-      />
+        initial={{ opacity: 0 }}
+        animate={{ opacity: at(3) ? 0 : at(1) ? 0.35 : 1 }}
+        transition={{ duration: 1.2 }}
+        className="pointer-events-none fixed inset-x-0 top-[14vh] z-0 px-4"
+      >
+        <AsciiHeart className="mx-auto w-full max-w-2xl" />
+      </motion.div>
 
       {!finale && (
         <button
           type="button"
           onClick={() => setStep(LAST)}
-          className="fixed bottom-6 right-5 z-[60] inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-black/30 px-4 text-[0.65rem] font-semibold tracking-[0.2em] text-ivory/60 uppercase backdrop-blur hover:text-ivory"
+          className="fixed bottom-6 right-5 z-[60] inline-flex min-h-11 items-center gap-2 border border-white/10 bg-black/30 px-4 text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/60 uppercase hover:text-ivory"
         >
           <SkipForward className="size-3.5" aria-hidden /> Skip
         </button>
@@ -106,13 +113,13 @@ export function Finale({ data }: { data: FinaleData }) {
           {at(1) && !at(3) && (
             <motion.p
               key={`about-${run}`}
-              initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -20, filter: "blur(10px)" }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 1.4 }}
               className="font-serif text-4xl font-light text-ivory sm:text-6xl"
             >
-              Today is all about you.
+              <Decode>Today is all about you.</Decode>
             </motion.p>
           )}
         </AnimatePresence>
@@ -120,13 +127,13 @@ export function Finale({ data }: { data: FinaleData }) {
         {at(3) && (
           <motion.h1
             key={`hb-${run}`}
-            initial={{ opacity: 0, scale: 0.85, filter: "blur(12px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
             className="font-serif text-5xl leading-[1.05] font-light text-ivory sm:text-7xl"
           >
             Happy Birthday,
-            <span className="text-gold-gradient animate-shimmer mt-2 block font-script text-[1.35em]">My Love.</span>
+            <AsciiBanner text="My Love" className="mx-auto mt-5 w-full max-w-xl" />
           </motion.h1>
         )}
 
@@ -136,10 +143,9 @@ export function Finale({ data }: { data: FinaleData }) {
             initial={{ opacity: 0, y: 60 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mt-10 w-64 sm:w-80"
+            className="relative mt-8 w-72 sm:w-96"
           >
-            <div aria-hidden className={`absolute inset-x-4 bottom-4 top-10 -z-10 rounded-full bg-[#ffd98a]/30 blur-3xl transition-opacity duration-1000 ${at(5) ? "opacity-100" : "opacity-0"}`} />
-            <BirthdayCake lit={at(5)} className="w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)]" />
+            <BirthdayCake lit={at(5)} className="w-full" />
             {at(5) && !finale && (
               <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="mt-4 font-serif text-xl text-ivory/70 italic">
                 Close your eyes and make a wish…
@@ -152,19 +158,18 @@ export function Finale({ data }: { data: FinaleData }) {
           <div className="w-full pb-10">
             {/* Couple photograph */}
             <motion.figure
-              initial={{ opacity: 0, y: 40, rotate: -4 }}
-              animate={{ opacity: 1, y: 0, rotate: -2 }}
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: reduce ? 0 : 0.3 }}
-              className="mx-auto mt-16 w-full max-w-sm rounded-[4px] bg-[#fbf7f0] p-3 pb-6 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95)]"
+              className="sheet mx-auto mt-16 w-full max-w-sm p-2 pb-4"
             >
-              <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-[#3a1621] to-[#1d0c12]">
+              <div className="relative aspect-[4/5] overflow-hidden bg-[#1d0c12]">
                 {data.photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- private, cookie-authenticated media
-                  <img src={data.photoUrl} alt="Our favourite photograph" className="size-full object-cover" />
+                  <AsciiPhoto src={data.photoUrl} alt="Our favourite photograph" className="size-full" />
                 ) : (
                   <div className="flex size-full flex-col items-center justify-center gap-2 text-gold/50">
                     <Camera className="size-9" aria-hidden />
-                    <span className="text-[0.6rem] font-semibold tracking-[0.25em] uppercase">Our favourite photo</span>
+                    <span className="text-[0.7rem] font-semibold tracking-[0.06em] uppercase">Our favourite photo</span>
                     <PlaceholderBadge />
                   </div>
                 )}
@@ -175,7 +180,7 @@ export function Finale({ data }: { data: FinaleData }) {
             {/* Video message */}
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 1 }} className="mt-12">
               {data.videoUrl ? (
-                <button type="button" onClick={openVideo} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/50 bg-gold/10 px-7 text-xs font-semibold tracking-[0.22em] text-ivory uppercase transition hover:bg-gold/20">
+                <button type="button" onClick={openVideo} className="inline-flex min-h-12 items-center gap-2 border border-gold/50 bg-gold/10 px-7 text-xs font-semibold tracking-[0.06em] text-ivory uppercase transition hover:bg-gold/20">
                   <Film className="size-4" aria-hidden /> A message from me
                 </button>
               ) : (
@@ -185,15 +190,17 @@ export function Finale({ data }: { data: FinaleData }) {
               )}
             </motion.div>
 
+            {/* A lotus opens over still water before the last words */}
+            <AsciiScene name="lotus" className="-mx-4 mt-14 h-72 sm:mx-0 sm:h-[26rem]" />
+
             {/* Final letter */}
             <motion.article
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: reduce ? 0 : 1.6 }}
-              className="relative mx-auto mt-14 max-w-xl rounded-[6px] bg-[radial-gradient(ellipse_at_top,#fffaf1_0%,#f3e5cd_100%)] px-7 pt-14 pb-12 text-[#3b2026] shadow-[0_40px_100px_-40px_rgba(0,0,0,0.95)] sm:px-12"
+              className="sheet relative mx-auto mt-14 max-w-xl px-4 pt-20 pb-10 sm:px-10"
             >
-              <span aria-hidden className="pointer-events-none absolute inset-3 rounded-[3px] border border-[#c6a16b]/45" />
-              <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
+              <div className="absolute left-1/2 top-0 -translate-x-1/2">
                 <WaxSeal size={70} />
               </div>
               {data.placeholder.message && <PlaceholderBadge tone="light" />}
@@ -205,15 +212,15 @@ export function Finale({ data }: { data: FinaleData }) {
               <button
                 type="button"
                 onClick={openSurprise}
-                className="inline-flex min-h-14 items-center gap-3 rounded-full bg-gradient-to-r from-[#a8834f] via-[#f4e2bf] to-[#a8834f] bg-[length:200%_auto] px-10 text-sm font-bold tracking-[0.24em] text-burgundy uppercase shadow-[0_18px_50px_-14px_rgba(198,161,107,0.9)] transition hover:bg-[position:100%_center]"
+                className="inline-flex min-h-14 items-center gap-3 bg-gold px-10 text-sm font-bold tracking-[0.06em] text-burgundy uppercase transition"
               >
                 <Gift className="size-5" aria-hidden /> One More Little Surprise
               </button>
               <div className="flex gap-2">
-                <button type="button" onClick={replay} className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[0.68rem] font-semibold tracking-[0.2em] text-ivory/55 uppercase hover:text-gold">
+                <button type="button" onClick={replay} className="inline-flex min-h-11 items-center gap-2 px-5 text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/55 uppercase hover:text-gold">
                   <RotateCcw className="size-3.5" aria-hidden /> Replay
                 </button>
-                <Link href="/private" className="inline-flex min-h-11 items-center rounded-full px-5 text-[0.68rem] font-semibold tracking-[0.2em] text-ivory/55 uppercase hover:text-gold">
+                <Link href="/private" className="inline-flex min-h-11 items-center px-5 text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/55 uppercase hover:text-gold">
                   Back to our universe
                 </Link>
               </div>
@@ -227,8 +234,8 @@ export function Finale({ data }: { data: FinaleData }) {
         {videoOpen && data.videoUrl && (
           <motion.div role="dialog" aria-modal="true" aria-label="Video message" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4" onClick={() => setVideoOpen(false)}>
             <div className="relative w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
-              <video src={data.videoUrl} controls autoPlay playsInline preload="metadata" className="max-h-[80dvh] w-full rounded-xl bg-black shadow-2xl" />
-              <button type="button" onClick={() => setVideoOpen(false)} aria-label="Close video" className="absolute -top-14 right-0 grid size-11 place-items-center rounded-full bg-white/10 text-ivory hover:bg-white/20">
+              <video src={data.videoUrl} controls autoPlay playsInline preload="metadata" className="max-h-[80dvh] w-full bg-black" />
+              <button type="button" onClick={() => setVideoOpen(false)} aria-label="Close video" className="absolute -top-14 right-0 grid size-11 place-items-center bg-white/10 text-ivory hover:bg-white/20">
                 <X className="size-5" />
               </button>
             </div>
@@ -239,27 +246,27 @@ export function Finale({ data }: { data: FinaleData }) {
       {/* Final surprise */}
       <AnimatePresence>
         {surpriseOpen && (
-          <motion.div role="dialog" aria-modal="true" aria-label={data.surprise.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#0d0709]/85 p-4 backdrop-blur-sm" onClick={() => setSurpriseOpen(false)}>
+          <motion.div role="dialog" aria-modal="true" aria-label={data.surprise.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#0d0709]/85 p-4" onClick={() => setSurpriseOpen(false)}>
             <motion.div
-              initial={{ scale: 0.6, opacity: 0, rotateY: 90 }}
-              animate={{ scale: 1, opacity: 1, rotateY: 0 }}
+              initial={{ scaleY: 0.05, opacity: 0 }}
+              animate={{ scaleY: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: "spring", stiffness: 120, damping: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-dark relative my-auto w-full max-w-lg rounded-[2rem] px-7 py-12 text-center sm:px-12"
+              className="glass-dark relative my-auto w-full max-w-lg px-7 py-12 text-center sm:px-12"
             >
-              <button type="button" onClick={() => setSurpriseOpen(false)} aria-label="Close" className="absolute right-4 top-4 grid size-10 place-items-center rounded-full text-ivory/60 hover:bg-white/10">
+              <button type="button" onClick={() => setSurpriseOpen(false)} aria-label="Close" className="absolute right-4 top-4 grid size-10 place-items-center text-ivory/60 hover:bg-white/10">
                 <X className="size-5" />
               </button>
-              <div className="mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-br from-[#f4e2bf] to-[#a8834f] text-burgundy shadow-[0_0_70px_rgba(198,161,107,0.8)]">
+              <div className="mx-auto grid size-20 place-items-center bg-gold text-burgundy">
                 <Gift className="size-9" aria-hidden />
               </div>
-              <p className="mt-6 text-[0.7rem] font-semibold tracking-[0.35em] text-gold uppercase">Your real-world surprise</p>
+              <p className="mt-6 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Your real-world surprise</p>
               <h2 className="mt-3 font-script text-5xl leading-tight text-gold-light">{data.surprise.title}</h2>
               {data.placeholder.surprise && <PlaceholderBadge className="mt-3" />}
               <p className="mt-5 font-serif text-xl leading-relaxed whitespace-pre-line text-ivory/85 italic">{data.surprise.message}</p>
               {date && (
-                <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-gold/40 px-5 py-2 text-sm text-ivory">
+                <p className="mt-6 inline-flex items-center gap-2 border border-gold/40 px-5 py-2 text-sm text-ivory">
                   <CalendarHeart className="size-4 text-gold" aria-hidden /> {date}
                 </p>
               )}

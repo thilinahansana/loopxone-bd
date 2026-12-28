@@ -4,9 +4,11 @@ import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Gift, KeyRound, Lightbulb, LoaderCircle, Lock, Map as MapIcon, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Gift, KeyRound, Lightbulb, LoaderCircle, Lock, Map as MapIcon, Sparkles } from "@/components/ui/icons";
 import { submitTreasureAnswer, type AnswerResult } from "@/app/private/actions";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
+import { AsciiScene } from "@/components/ascii/AsciiScene";
+import { Decode } from "@/components/ascii/Decode";
 import { Ornament } from "@/components/ui/Ornament";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import { Polaroid } from "@/components/private/memories/Polaroid";
@@ -29,11 +31,11 @@ function Progress({ total, done }: { total: number; done: number }) {
           return (
             <span
               key={i}
-              className={`relative grid size-9 place-items-center rounded-full border text-xs font-semibold ${
+              className={`relative grid size-9 place-items-center border text-xs font-semibold ${
                 state === "done"
                   ? "border-gold bg-gold text-burgundy"
                   : state === "current"
-                    ? "border-gold bg-night text-gold shadow-[0_0_22px_rgba(198,161,107,0.6)]"
+                    ? "border-gold bg-night text-gold "
                     : "border-white/10 bg-night text-ivory/30"
               }`}
             >
@@ -54,7 +56,7 @@ function RewardView({ reward }: { reward: TreasureReward }) {
       )}
       {reward.memory && (
         <div className="mx-auto mt-8 w-56">
-          <Polaroid memory={reward.memory} tilt={-2} />
+          <Polaroid memory={reward.memory} />
         </div>
       )}
     </div>
@@ -98,8 +100,9 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
     <div className="mx-auto max-w-3xl px-4 pt-12 sm:px-6 sm:pt-16">
       <Confetti ref={confetti} />
       <header className="text-center">
-        <p className="text-[0.7rem] font-semibold tracking-[0.38em] text-gold uppercase">Chapter V</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl">The Treasure Hunt</h1>
+        <AsciiScene name="diamond" className="mb-6 h-60 sm:h-80" />
+        <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter V</p>
+        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>The Treasure Hunt</Decode></h1>
         <Ornament className="mt-6" symbol="heart" />
         <p className="mx-auto mt-6 max-w-lg font-serif text-lg text-ivory/70 italic">
           Every clue is about us. Solve them all to unlock the last of your gifts.
@@ -117,29 +120,29 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ type: "spring", stiffness: 160, damping: 18 }}
-              className="glass-dark relative overflow-hidden rounded-[2rem] px-6 py-12 text-center sm:px-12"
+              className="glass-dark relative overflow-hidden px-6 py-12 text-center sm:px-12"
             >
               <motion.div
                 aria-hidden
                 initial={{ scale: 0, rotate: -40 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.15 }}
-                className="mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-br from-[#f4e2bf] to-[#a8834f] text-burgundy shadow-[0_0_60px_rgba(198,161,107,0.7)]"
+                className="mx-auto grid size-20 place-items-center bg-gold text-burgundy"
               >
                 <Sparkles className="size-9" />
               </motion.div>
-              <p className="mt-6 text-[0.7rem] font-semibold tracking-[0.35em] text-gold uppercase">Clue {solved.reward.stage} solved</p>
+              <p className="mt-6 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Clue {solved.reward.stage} solved</p>
               <h2 className="mt-3 font-serif text-4xl text-ivory">You found it, my love.</h2>
               <div className="mt-8">
                 <RewardView reward={solved.reward} />
               </div>
               <div className="mt-10">
                 {solved.finished ? (
-                  <Link href="/private/gifts" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-8 text-xs font-bold tracking-[0.24em] text-burgundy uppercase">
+                  <Link href="/private/gifts" className="inline-flex min-h-12 items-center gap-2 bg-gold px-8 text-xs font-bold tracking-[0.06em] text-burgundy uppercase">
                     <Gift className="size-4" aria-hidden /> Your gifts are unlocked
                   </Link>
                 ) : (
-                  <button type="button" onClick={nextClue} disabled={advancing} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-8 text-xs font-bold tracking-[0.24em] text-burgundy uppercase disabled:opacity-60">
+                  <button type="button" onClick={nextClue} disabled={advancing} className="inline-flex min-h-12 items-center gap-2 bg-gold px-8 text-xs font-bold tracking-[0.06em] text-burgundy uppercase disabled:opacity-60">
                     {advancing ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
                     Next clue <ArrowRight className="size-4" aria-hidden />
                   </button>
@@ -156,10 +159,9 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
               className="relative"
             >
-              <div className="relative rounded-[6px] bg-[radial-gradient(ellipse_at_center,#fbf3e6_0%,#efdfc6_70%,#e1c9a3_100%)] px-6 py-10 text-center text-[#3b2026] shadow-[0_40px_100px_-40px_rgba(0,0,0,0.9),inset_0_0_60px_rgba(143,108,60,0.3)] sm:px-12">
-                <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[3px] border border-[#a8834f]/40" />
+              <div className="sheet relative px-4 py-8 text-center sm:px-12">
                 <MapIcon className="mx-auto size-7 text-[#8f6c3c]" aria-hidden />
-                <p className="mt-3 text-[0.68rem] font-semibold tracking-[0.35em] text-[#8f6c3c] uppercase">
+                <p className="mt-3 text-[0.7rem] font-semibold tracking-[0.06em] text-[#8f6c3c] uppercase">
                   Clue {state.current.stage} of {state.totalStages}
                 </p>
                 <h2 className="mt-2 font-script text-4xl text-rose-deep sm:text-5xl">{state.current.title}</h2>
@@ -176,7 +178,7 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
                           <Lightbulb className="mr-1 inline size-4" aria-hidden /> {state.current.hint}
                         </motion.p>
                       ) : (
-                        <motion.button key="hint-btn" type="button" onClick={() => setShowHint(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-xs font-semibold tracking-[0.18em] text-[#8f6c3c] uppercase hover:bg-[#8f6c3c]/10">
+                        <motion.button key="hint-btn" type="button" onClick={() => setShowHint(true)} className="inline-flex min-h-10 items-center gap-1.5 px-4 text-xs font-semibold tracking-[0.06em] text-[#8f6c3c] uppercase hover:bg-[#8f6c3c]/10">
                           <Lightbulb className="size-3.5" aria-hidden /> Need a little hint?
                         </motion.button>
                       )}
@@ -185,7 +187,7 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
                 )}
               </div>
 
-              <motion.div key={shake} animate={shake ? { x: [0, -10, 10, -6, 6, 0] } : undefined} transition={{ duration: 0.45 }} className="glass-dark mx-auto mt-8 flex max-w-md items-center gap-2 rounded-full py-1.5 pr-1.5 pl-5">
+              <motion.div key={shake} animate={shake ? { x: [0, -10, 10, -6, 6, 0] } : undefined} transition={{ duration: 0.45 }} className="glass-dark mx-auto mt-8 flex max-w-md items-center gap-2 py-1.5 pr-1.5 pl-5">
                 <KeyRound className="size-4 shrink-0 text-gold/80" aria-hidden />
                 <label htmlFor="treasure-answer" className="sr-only">Your answer</label>
                 <input
@@ -198,7 +200,7 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
                   aria-describedby="treasure-feedback"
                   className="min-w-0 flex-1 bg-transparent py-2 text-base text-ivory placeholder:text-ivory/35 focus:outline-none"
                 />
-                <button type="submit" disabled={pending || !answer.trim()} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-5 text-[0.7rem] font-bold tracking-[0.2em] text-burgundy uppercase disabled:opacity-50">
+                <button type="submit" disabled={pending || !answer.trim()} className="inline-flex min-h-11 shrink-0 items-center gap-2 bg-gold px-5 text-[0.7rem] font-bold tracking-[0.06em] text-burgundy uppercase disabled:opacity-50">
                   {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
                   Unlock
                 </button>
@@ -211,7 +213,7 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
               )}
             </motion.form>
           ) : (
-            <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-dark rounded-[2rem] px-6 py-12 text-center">
+            <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-dark px-6 py-12 text-center">
               {state.totalStages === 0 ? (
                 <p className="font-serif text-2xl text-ivory">The clues are still being hidden. Come back soon.</p>
               ) : (
@@ -219,7 +221,7 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
                   <Sparkles className="mx-auto size-10 text-gold" aria-hidden />
                   <h2 className="mt-4 font-serif text-4xl text-ivory">You solved every clue.</h2>
                   <p className="mt-3 font-serif text-lg text-ivory/70 italic">Of course you did. Nobody knows us like you.</p>
-                  <Link href="/private/gifts" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#a8834f] via-[#e3c99a] to-[#a8834f] px-8 text-xs font-bold tracking-[0.24em] text-burgundy uppercase">
+                  <Link href="/private/gifts" className="mt-8 inline-flex min-h-12 items-center gap-2 bg-gold px-8 text-xs font-bold tracking-[0.06em] text-burgundy uppercase">
                     <Gift className="size-4" aria-hidden /> Open your gifts
                   </Link>
                 </>
@@ -234,8 +236,8 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
           <h2 id="found" className="text-center font-serif text-3xl text-ivory">What you’ve found so far</h2>
           <ol className="mt-8 grid gap-6 sm:grid-cols-2">
             {state.rewards.map((r) => (
-              <li key={r.stage} className="glass-dark rounded-3xl p-6">
-                <p className="text-[0.65rem] font-semibold tracking-[0.3em] text-gold uppercase">Clue {r.stage} · {r.title}</p>
+              <li key={r.stage} className="glass-dark p-6">
+                <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Clue {r.stage} · {r.title}</p>
                 <div className="mt-4">
                   <RewardView reward={r} />
                 </div>

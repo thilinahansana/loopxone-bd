@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/ui/icons";
 import { importReasons } from "@/app/admin/content-actions";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminPage } from "@/components/admin/AdminPage";
