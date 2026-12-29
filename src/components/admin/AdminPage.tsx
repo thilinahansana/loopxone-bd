@@ -1,4 +1,4 @@
-import { Decode } from "@/components/ascii/Decode";
+import { SpellText } from "@/components/magic/SpellText";
 import { Database } from "@/components/ui/icons";
 
 /** Consistent heading + optional "no database" notice for each admin page. */
@@ -19,7 +19,7 @@ export function AdminPage({
     <div>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="font-serif text-4xl text-ivory"><Decode>{title}</Decode><span aria-hidden className="ascii-cursor text-gold" /></h1>
+          <h1 className="font-serif text-4xl text-ivory"><SpellText>{title}</SpellText><span aria-hidden className="quill-tip" /></h1>
           {description && <div className="mt-2 text-sm leading-relaxed text-ivory/55">{description}</div>}
         </div>
         {actions}

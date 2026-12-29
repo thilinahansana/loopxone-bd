@@ -17,7 +17,7 @@ function UniverseLink({ compact = false }: { compact?: boolean }) {
     <Link
       href="/private"
       aria-label={compact ? "Our Little Universe" : undefined}
-      className={`group relative inline-flex min-h-10 items-center gap-1.5 overflow-hidden bg-burgundy text-gold-light ring-1 ring-gold/40 transition hover:ring-gold ${
+      className={`group relative inline-flex min-h-10 items-center gap-1.5 overflow-hidden rounded-full bg-burgundy text-gold-light ring-1 ring-gold/40 transition hover:ring-gold ${
         compact ? "size-10 justify-center" : "px-4 text-[0.7rem] font-semibold tracking-[0.06em] uppercase"
       }`}
     >
@@ -34,11 +34,11 @@ export function PublicNav() {
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
       <nav
         aria-label="Birthday celebration"
-        className="glass-light mx-auto flex max-w-6xl flex-col items-center gap-2 px-3 py-2.5 lg:flex-row lg:justify-between lg:py-2 lg:pl-6"
+        className="glass-light mx-auto flex max-w-6xl flex-col items-center gap-2 lg:flex-row lg:justify-between lg:pl-3"
       >
         <div className="flex w-full items-center justify-between gap-3 lg:w-auto">
           <span aria-hidden className="size-10 lg:hidden" />
-          <Link href="/birthday" className="text-sm font-semibold whitespace-nowrap text-wine sm:text-lg">
+          <Link href="/birthday" className="font-display text-sm whitespace-nowrap text-wine sm:text-base">
             Happy Birthday, <span className="text-rose-soft">My Love</span>
           </Link>
           <span className="lg:hidden">
@@ -61,8 +61,8 @@ export function PublicNav() {
                     {active && (
                       <motion.span
                         layoutId="public-nav-pill"
-                        className="absolute inset-0 bg-wine"
-                        transition={{ duration: 0.25, ease: (t) => Math.ceil(t * 5) / 5 }}
+                        className="absolute inset-0 rounded-full bg-wine"
+                        transition={{ duration: 0.55, ease: [0.3, 1.3, 0.5, 1] }}
                       />
                     )}
                     <span className="relative">{link.label}</span>

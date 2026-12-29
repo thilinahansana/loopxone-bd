@@ -74,7 +74,7 @@ export function Checkbox({ label, name, defaultChecked, hint }: { label: string;
   return (
     <div>
       <label htmlFor={id} className="inline-flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-ivory/80">
-        <input id={id} type="checkbox" name={name} defaultChecked={defaultChecked} className="size-4 accent-[#c6a16b]" />
+        <input id={id} type="checkbox" name={name} defaultChecked={defaultChecked} className="size-4 accent-[#d9a15b]" />
         {label}
       </label>
       {hint && <p className="admin-hint -mt-1">{hint}</p>}
@@ -96,7 +96,7 @@ export function Select({
       <label htmlFor={id} className="admin-label">{label}</label>
       <select id={id} name={name} defaultValue={defaultValue ?? ""} className="admin-input">
         {options.map((o) => (
-          <option key={o.value} value={o.value} className="bg-[#1d1116]">
+          <option key={o.value} value={o.value} className="bg-[#101c2a]">
             {o.label}
           </option>
         ))}

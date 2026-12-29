@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Camera, ChevronLeft, ChevronRight, X } from "@/components/ui/icons";
-import { AsciiScene } from "@/components/ascii/AsciiScene";
-import { Decode } from "@/components/ascii/Decode";
+import { MagicScene } from "@/components/magic/MagicScene";
+import { SpellText } from "@/components/magic/SpellText";
 import { Ornament } from "@/components/ui/Ornament";
 import { Polaroid, formatMemoryDate } from "@/components/private/memories/Polaroid";
 import type { Memory } from "@/lib/data/private";
@@ -39,9 +39,9 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
   return (
     <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 sm:pt-16">
       <header className="text-center">
-        <AsciiScene name="sea" className="-mx-4 mb-4 h-60 sm:mx-0 sm:h-96" />
+        <MagicScene name="boats" className="-mx-4 mb-4 h-60 sm:mx-0 sm:h-96" />
         <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter II</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>Our Memories</Decode></h1>
+        <h1 className="mt-4 font-serif text-4xl text-ivory sm:text-5xl"><SpellText>Our Memories</SpellText></h1>
         <Ornament className="mt-6" symbol="heart" />
         <p className="mx-auto mt-6 max-w-lg font-serif text-lg text-ivory/70 italic">
           Every little moment that brought us here. Tap a photo to hold it a little closer.
@@ -68,14 +68,14 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
                     memory.milestone ? "size-5" : "size-3"
                   }`}
                 >
-                  <span className="bg-night px-1 leading-none font-bold text-gold">{memory.milestone ? "<3" : "+"}</span>
+                  <span className={`animate-glow rounded-full bg-gold-light shadow-[0_0_20px_6px_#ffc46b88] ${memory.milestone ? "size-5" : "size-3"}`} />
                 </span>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 50 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 60, rotate: left ? -4 : 4 }}
+                  whileInView={{ opacity: 1, y: 0, rotate: 0 }}
                   viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.5, ease: (t) => Math.ceil(t * 9) / 9 }}
+                  transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
                   className={left ? "md:col-start-1 md:pr-4" : "md:col-start-2 md:pl-4"}
                 >
                   <button
@@ -116,7 +116,7 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0d0709]/92 p-4"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#060d16]/92 p-4"
             onClick={close}
           >
             <motion.figure
@@ -144,7 +144,7 @@ export function MemoryTimeline({ memories }: { memories: Memory[] }) {
                   className="max-h-[68dvh] w-auto object-contain ring-8 ring-[#fbf7f0]"
                 />
               ) : (
-                <div className="grid aspect-[4/5] w-full max-w-xs place-items-center bg-[#1d0c12] ring-8 ring-[#fbf7f0]">
+                <div className="grid aspect-[4/5] w-full max-w-xs place-items-center bg-[#101c2a] ring-8 ring-[#fbf7f0]">
                   <Camera className="size-10 text-gold/50" aria-hidden />
                 </div>
               )}

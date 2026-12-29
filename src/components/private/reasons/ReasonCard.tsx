@@ -1,7 +1,6 @@
 "use client";
 
 import { Heart } from "@/components/ui/icons";
-import { blockText } from "@/components/ascii/font";
 import { REASON_CATEGORY_LABELS } from "@/lib/store/types";
 import type { Reason } from "@/lib/data/private";
 
@@ -30,10 +29,7 @@ export function ReasonCard({
           tabIndex={flipped ? -1 : 0}
           className="flip-face glass-dark flex flex-col items-center justify-center text-center transition"
         >
-          <span className={`text-gold-gradient font-serif font-light leading-none `}>
-            <span className="sr-only">{reason.number}</span>
-            <span aria-hidden className={`ascii-art leading-[0.8] ${large ? "text-2xl" : "text-sm"}`}>{blockText(String(reason.number)).join("\n")}</span>
-          </span>
+          <span className={`font-display leading-none text-gold-light ${large ? "text-8xl" : "text-5xl"}`}>{reason.number}</span>
           <span className="mt-3 px-3 text-[0.7rem] font-semibold tracking-[0.06em] text-ivory/45 uppercase">
             {REASON_CATEGORY_LABELS[reason.category]}
           </span>
@@ -45,7 +41,7 @@ export function ReasonCard({
           aria-hidden={!flipped}
         >
           <div className="flex items-center justify-between">
-            <span className="font-serif text-lg text-[#8f6c3c]">#{reason.number}</span>
+            <span className="font-serif text-lg text-[#855516]">#{reason.number}</span>
             <button
               type="button"
               onClick={onFavorite}
@@ -64,11 +60,11 @@ export function ReasonCard({
             className="mt-1 flex-1 overflow-y-auto text-left"
             aria-label="Flip back"
           >
-            <p className={`font-serif leading-snug text-[#3b2026] italic ${large ? "text-xl sm:text-2xl" : "text-sm"} ${reason.placeholder ? "opacity-70" : ""}`}>
+            <p className={`font-serif leading-snug text-[#2a2338] italic ${large ? "text-xl sm:text-2xl" : "text-sm"} ${reason.placeholder ? "opacity-70" : ""}`}>
               {reason.text}
             </p>
           </button>
-          <span className="text-[0.7rem] font-semibold tracking-[0.06em] text-[#8f6c3c]/70 uppercase">
+          <span className="text-[0.7rem] font-semibold tracking-[0.06em] text-[#855516]/70 uppercase">
             {REASON_CATEGORY_LABELS[reason.category]}
           </span>
         </div>

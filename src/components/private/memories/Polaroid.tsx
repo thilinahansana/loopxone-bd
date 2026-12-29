@@ -1,16 +1,7 @@
-import { AsciiArt } from "@/components/ascii/AsciiArt";
-import { AsciiPhoto } from "@/components/ascii/AsciiPhoto";
-import { Star } from "@/components/ui/icons";
+import { DevelopingPhoto } from "@/components/magic/DevelopingPhoto";
+import { Camera, Star } from "@/components/ui/icons";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import type { Memory } from "@/lib/data/private";
-
-const FRAME = String.raw`
-+------------+
-|   *    .   |
-|     /\     |
-|  /\/  \/\  |
-| /        \ |
-+------------+`;
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -24,26 +15,26 @@ export function formatMemoryDate(date: string | null): string | null {
 export function Polaroid({ memory }: { memory: Memory }) {
   return (
     <div
-      className="sheet relative p-2 pb-4 transition"
+      className="sheet relative p-1 pb-3 transition duration-500 group-hover:-translate-y-2 group-hover:rotate-1"
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-[#1d0c12]">
+      <div className="relative aspect-[4/5] overflow-hidden bg-[#101c2a]">
         {memory.imageUrl ? (
-          <AsciiPhoto src={memory.imageUrl} alt={memory.title} className="size-full" />
+          <DevelopingPhoto src={memory.imageUrl} alt={memory.title} className="size-full" />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-2 text-gold/50">
-            <AsciiArt className="text-xs" art={FRAME} />
+            <Camera className="size-9" aria-hidden />
             <span className="text-[0.7rem] font-semibold tracking-[0.06em] uppercase">Photo coming soon</span>
           </div>
         )}
         {memory.milestone && (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 bg-black/45 px-2 py-0.5 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1 bg-black/60 px-2 py-0.5 text-[0.7rem] font-semibold tracking-[0.06em] text-[#ffd98f] uppercase">
             <Star className="size-3 fill-current" aria-hidden /> Milestone
           </span>
         )}
       </div>
       <p className="mt-3 text-center font-script text-2xl leading-tight text-rose-deep">{memory.title}</p>
       {formatMemoryDate(memory.date) && (
-        <p className="mt-1 text-center text-[0.7rem] font-semibold tracking-[0.06em] text-[#8f6c3c] uppercase">
+        <p className="mt-1 text-center text-[0.7rem] font-semibold tracking-[0.06em] text-[#855516] uppercase">
           {formatMemoryDate(memory.date)}
         </p>
       )}

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { blockText } from "@/components/ascii/font";
+import { AnimatePresence, motion } from "framer-motion";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
 import { birthdayDate, getBirthdayPhase, type BirthdayPhase } from "@/data/site";
 
@@ -58,16 +57,27 @@ export function Countdown() {
       <Confetti ref={confetti} />
       <div className="mx-auto max-w-lg">
         <p className="text-center text-[0.7rem] font-semibold tracking-[0.06em] text-wine/70 uppercase">
-          {phase === "today" ? "It’s finally here" : phase === "after" ? "Her day has come" : "Counting down to her day"}
+          {phase === "today" ? "It’s finally here" : phase === "after" ? "Her day has come" : "The lanterns are counting down to her day"}
         </p>
         <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-4" role="timer" aria-live="off">
           {units.map((u) => (
-            <div key={u.label} className="glass-light py-2 text-center sm:py-4">
+            <div key={u.label} className="glass-light -mx-1 text-center">
               <span className="sr-only">{u.value ?? ""}</span>
-              <span aria-hidden className="ascii-art mx-auto w-max text-[0.6rem] leading-[0.8] text-wine sm:text-base sm:leading-[0.8]">
-                {blockText(u.value === undefined ? "--" : String(u.value).padStart(2, "0")).join("\n")}
+              <span aria-hidden className="relative block h-10 overflow-hidden font-display text-2xl leading-10 text-wine tabular-nums sm:h-14 sm:text-4xl sm:leading-14">
+                <AnimatePresence initial={false}>
+                  <motion.span
+                    key={u.value ?? "--"}
+                    className="absolute inset-0"
+                    initial={{ y: "80%", opacity: 0, filter: "blur(8px)" }}
+                    animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                    exit={{ y: "-80%", opacity: 0, filter: "blur(8px)" }}
+                    transition={{ duration: 0.55, ease: [0.2, 0.9, 0.3, 1] }}
+                  >
+                    {u.value === undefined ? "--" : String(u.value).padStart(2, "0")}
+                  </motion.span>
+                </AnimatePresence>
               </span>
-              <span className="mt-2 block text-[0.7rem] font-semibold tracking-[0.06em] text-ink/55 uppercase sm:text-[0.7rem]">
+              <span className="mt-2 block text-[0.7rem] font-semibold tracking-[0.06em] text-ink/60 uppercase">
                 {u.label}
               </span>
             </div>
@@ -80,18 +90,18 @@ export function Countdown() {
             transition={{ duration: 0.5, delay: 0.4 }}
             className="glass-light mt-5 px-4 py-4 text-center"
           >
-            <p className="text-2xl text-wine sm:text-3xl">Today is My Love’s birthday! {"\\o/"}</p>
+            <p className="text-2xl text-wine sm:text-3xl">Today is My Love’s birthday!</p>
             <button
               type="button"
               onClick={() => confetti.current?.burst()}
               className="mt-4 inline-flex min-h-11 items-center bg-wine px-6 text-xs font-semibold tracking-[0.06em] text-cream uppercase transition hover:bg-ink"
             >
-              Throw more confetti
+              Cast more starlight
             </button>
           </motion.div>
         )}
         {phase === "after" && (
-          <p className="mt-5 text-center text-xl text-wine">Thank you for celebrating My Love with us {"<3"}</p>
+          <p className="mt-5 text-center text-xl text-wine">Thank you for celebrating My Love with us</p>
         )}
       </div>
     </div>

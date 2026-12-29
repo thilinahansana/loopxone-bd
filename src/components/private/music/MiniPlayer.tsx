@@ -10,7 +10,7 @@ import { useMusic } from "@/components/private/music/MusicProvider";
 export function MiniPlayer() {
   const music = useMusic();
   const pathname = usePathname();
-  const hidden = pathname === "/private/music" || pathname === "/private/finale";
+  const hidden = ["/private/music", "/private/finale", "/private/walk"].includes(pathname);
   const track = music.current;
   const progress = music.duration ? (music.time / music.duration) * 100 : 0;
 
@@ -29,7 +29,7 @@ export function MiniPlayer() {
             <div className="flex items-center gap-3 p-2.5 pr-3">
               <Link
                 href="/private/music"
-                className="relative grid size-11 shrink-0 place-items-center overflow-hidden bg-[#120a0e] ring-1 ring-gold/30"
+                className="relative grid size-11 shrink-0 place-items-center overflow-hidden bg-[#0a121d] ring-1 ring-gold/30"
                 aria-label="Open the music player"
               >
                 {track.artworkUrl ? (

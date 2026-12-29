@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, FastForward } from "@/components/ui/icons";
-import { Decode } from "@/components/ascii/Decode";
+import { ArrowRight, FastForward, Heart } from "@/components/ui/icons";
+import { SpellText } from "@/components/magic/SpellText";
 import { Ornament } from "@/components/ui/Ornament";
 import { Envelope } from "@/components/private/Envelope";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
@@ -44,9 +44,9 @@ function Section({
         <h2 className="font-script text-3xl leading-tight text-rose-deep sm:text-4xl">{section.heading}</h2>
       )}
       {section.placeholder && <PlaceholderBadge tone="light" className="mt-2" />}
-      <p aria-hidden className="mt-3 font-serif text-[1.2rem] leading-[1.85] whitespace-pre-line text-[#3b2026] italic sm:text-[1.32rem]">
+      <p aria-hidden className="mt-3 font-serif text-[1.2rem] leading-[1.85] whitespace-pre-line text-[#2a2338] italic sm:text-[1.32rem]">
         {shown}
-        {!done && <span className="ascii-cursor" />}
+        {!done && <span className="quill-tip" />}
       </p>
       {/* Screen readers get the full text at once. */}
       <span className="sr-only">{section.body}</span>
@@ -84,7 +84,7 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
             className="flex flex-col items-center pt-10 text-center"
           >
             <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter I</p>
-            <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>A Letter for You</Decode></h1>
+            <h1 className="mt-4 font-serif text-4xl text-ivory sm:text-5xl"><SpellText>A Letter for You</SpellText></h1>
             <div className="mt-4 w-full">
               <Envelope open={stage === "opening"} title="My Love" note="with all my heart" />
             </div>
@@ -106,8 +106,8 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
             className="relative [perspective:1400px]"
             aria-label="A love letter"
           >
-            <div className="sheet relative px-4 pt-20 pb-14 text-left sm:px-12">
-              <div className="absolute left-1/2 top-0 -translate-x-1/2">
+            <div className="sheet relative mt-12 px-3 pt-14 pb-12 text-left sm:px-12">
+              <div className="absolute -top-10 left-1/2 -translate-x-1/2">
                 <WaxSeal size={84} />
               </div>
 
@@ -132,7 +132,7 @@ export function LoveLetter({ sections, closing }: { sections: LetterSection[]; c
                     >
                       <Ornament symbol="heart" />
                       <p className="mt-8 font-script text-4xl leading-snug text-rose-deep sm:text-5xl">{closing}</p>
-                      <p aria-hidden className="mt-4 text-2xl text-rose-soft">{"<3 <3 <3"}</p>
+                      <div aria-hidden className="mt-4 text-rose-soft"><Heart className="mx-auto size-7 fill-current" /></div>
                     </motion.div>
                   )}
                 </AnimatePresence>

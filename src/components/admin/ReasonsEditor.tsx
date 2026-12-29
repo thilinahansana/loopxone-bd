@@ -45,15 +45,15 @@ export function ReasonsEditor({ rows }: { rows: Pick<ReasonRow, "number" | "cate
         </div>
         <label className="sr-only" htmlFor="reason-filter">Status</label>
         <select id="reason-filter" value={filter} onChange={(e) => { setFilter(e.target.value as typeof filter); setLimit(PAGE); }} className="admin-input w-auto">
-          <option value="all" className="bg-[#1d1116]">All</option>
-          <option value="placeholder" className="bg-[#1d1116]">Placeholders</option>
-          <option value="written" className="bg-[#1d1116]">Written</option>
+          <option value="all" className="bg-[#101c2a]">All</option>
+          <option value="placeholder" className="bg-[#101c2a]">Placeholders</option>
+          <option value="written" className="bg-[#101c2a]">Written</option>
         </select>
         <label className="sr-only" htmlFor="reason-cat">Category</label>
         <select id="reason-cat" value={category} onChange={(e) => { setCategory(e.target.value); setLimit(PAGE); }} className="admin-input w-auto">
-          <option value="" className="bg-[#1d1116]">All categories</option>
+          <option value="" className="bg-[#101c2a]">All categories</option>
           {REASON_CATEGORIES.map((c) => (
-            <option key={c} value={c} className="bg-[#1d1116]">{REASON_CATEGORY_LABELS[c]}</option>
+            <option key={c} value={c} className="bg-[#101c2a]">{REASON_CATEGORY_LABELS[c]}</option>
           ))}
         </select>
       </div>
@@ -74,7 +74,7 @@ export function ReasonsEditor({ rows }: { rows: Pick<ReasonRow, "number" | "cate
                     <label className="admin-label" htmlFor={`cat-${r.number}`}>Category</label>
                     <select id={`cat-${r.number}`} name="category" defaultValue={r.category} className="admin-input sm:w-72">
                       {REASON_CATEGORIES.map((c) => (
-                        <option key={c} value={c} className="bg-[#1d1116]">{REASON_CATEGORY_LABELS[c]}</option>
+                        <option key={c} value={c} className="bg-[#101c2a]">{REASON_CATEGORY_LABELS[c]}</option>
                       ))}
                     </select>
                   </div>

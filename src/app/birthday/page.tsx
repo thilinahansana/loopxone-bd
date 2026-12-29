@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "@/components/ui/icons";
-import { FloatingPetals } from "@/components/animations/FloatingPetals";
+import { FloatingMotes } from "@/components/animations/FloatingMotes";
 import { Starfield } from "@/components/animations/Starfield";
 import { Reveal } from "@/components/animations/Reveal";
-import { Opening, ReplayOpening } from "@/components/ascii/Opening";
-import { AsciiBanner } from "@/components/ascii/AsciiBanner";
-import { Decode } from "@/components/ascii/Decode";
-import { AsciiRose } from "@/components/ascii/AsciiRose";
-import { AsciiScene } from "@/components/ascii/AsciiScene";
+import { Opening, ReplayOpening } from "@/components/magic/Opening";
+import { EnchantedTitle } from "@/components/magic/EnchantedTitle";
+import { SpellText } from "@/components/magic/SpellText";
+import { MagicScene } from "@/components/magic/MagicScene";
 import { BirthdayCake } from "@/components/public/BirthdayCake";
 import { CelebrateButton } from "@/components/public/CelebrateButton";
 import { Countdown } from "@/components/public/Countdown";
@@ -30,28 +29,28 @@ export default async function BirthdayPage() {
       <Opening />
       {/* ───── Hero ───── */}
       <section className="relative">
-        {/* One rose for every screen: beside the words when there is room, above them on phones */}
+        {/* The school on the lake: beside the words when there is room, above them on phones */}
         <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
-          <AsciiRose tone="paper" leaves falling={9} cell={8} size={0.34} centerX={0.75} centerY={0.5} />
+          <MagicScene name="academy" className="h-full" />
         </div>
-        <div aria-hidden className="pointer-events-none mx-auto h-[min(22rem,88vw)] md:hidden">
-          <AsciiRose tone="paper" leaves falling={5} cell={6} size={0.33} centerY={0.51} />
+        <div aria-hidden className="pointer-events-none h-[min(24rem,96vw)] md:hidden">
+          <MagicScene name="academyCentred" className="h-full" />
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-5 pt-3 pb-4 sm:px-8 md:flex md:min-h-[40rem] md:items-center md:py-16">
+        <div className="relative mx-auto max-w-6xl px-5 pt-3 pb-4 sm:px-8 md:flex md:min-h-[44rem] md:items-center md:py-16">
           <div className="text-center md:w-[45%] md:text-left">
             <Reveal>
               <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">{site.birthdayLabel}</p>
             </Reveal>
             <Reveal delay={0.15}>
-              <h1 className="mt-4 text-3xl leading-tight font-semibold text-wine sm:text-5xl">
+              <h1 className="mt-4 text-3xl leading-tight text-ink sm:text-4xl lg:text-5xl">
                 Happy Birthday,
-                <AsciiBanner text="My Love!" tone="paper" className="mt-5 max-w-xl" />
+                <EnchantedTitle text="My Love" className="mt-2 text-[1.75em]" />
               </h1>
             </Reveal>
             <Reveal delay={0.3}>
               <p className="mt-6 font-serif text-xl text-ink/70 italic sm:text-2xl">
-                Today, the world celebrates someone truly special.
+                Tonight every lantern on the lake is lit for someone truly special.
               </p>
             </Reveal>
             <Reveal delay={0.45} className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
@@ -71,7 +70,7 @@ export default async function BirthdayPage() {
       <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 pt-16 sm:px-8 md:grid-cols-[1.25fr_1fr]">
         <Countdown />
         <Reveal inView className="mx-auto w-full max-w-sm">
-          <BirthdayCake tone="paper" className="w-full" />
+          <BirthdayCake className="w-full" />
         </Reveal>
       </section>
 
@@ -96,15 +95,15 @@ export default async function BirthdayPage() {
           className="relative isolate overflow-hidden theme-night glass-dark px-5 py-10 text-center sm:px-14"
         >
           <Starfield count={34} seed={11} className="-z-10" />
-          <FloatingPetals variant="rose" count={7} seed={31} />
-          <AsciiScene name="planet" className="relative mb-6 h-56 sm:h-96" />
+          <FloatingMotes variant="violet" count={7} seed={31} />
+          <MagicScene name="orb" className="relative mb-6 h-56 sm:h-96" />
           <p className="relative mt-6 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">For her eyes only</p>
-          <h2 id="universe-title" className="relative mt-3 font-serif text-4xl font-light text-ivory sm:text-5xl">
-            <Decode>Our Little Universe</Decode>
+          <h2 id="universe-title" className="relative mt-3 font-serif text-3xl text-ivory sm:text-5xl">
+            <SpellText>Our Little Universe</SpellText>
           </h2>
           <p className="relative mx-auto mt-5 max-w-xl font-serif text-xl leading-relaxed text-ivory/75 italic">
-            A private world made only for you, My Love: a letter, our memories, our songs and a few surprises.
-            Bring your secret word.
+            Behind an enchanted door is a world made only for you, My Love: a letter, our memories, our songs and a
+            few surprises. Whisper your secret word and it will open.
           </p>
           <Link
             href="/private"
@@ -151,9 +150,9 @@ export default async function BirthdayPage() {
       <section className="mx-auto max-w-4xl px-5 py-20 sm:px-8">
         <Reveal
           inView
-          className="relative overflow-hidden theme-night bg-[#5a1f2e] px-7 py-14 text-center text-cream sm:px-14"
+          className="relative overflow-hidden theme-night glass-dark px-7 py-14 text-center text-cream sm:px-14"
         >
-          <FloatingPetals variant="gold" count={8} seed={77} />
+          <FloatingMotes variant="gold" count={8} seed={77} />
           <p className="relative text-[0.7rem] font-semibold tracking-[0.06em] text-gold-light uppercase">
             With all our love
           </p>

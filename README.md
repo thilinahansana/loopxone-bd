@@ -48,23 +48,24 @@ npm run build       # production build
 
 Plain passwords never go into the code or env files: only their hashes do. The hash format uses `:` separators so `.env` variable expansion can't corrupt it.
 
-## The ASCII theme
+## The Lanternmere theme
 
-Everything is drawn with plain ASCII characters in one monospace font. The public site is ink on cream paper (`theme-paper`), the private world and admin glow on dark (`theme-night`).
+An original school of small magics on a moonlit lake: lanterns, moon moths, brass instruments, invented letters and parchment. The public site and the private world share one night sky. Colours, type and panel frames are in `globals.css`.
 
-- `components/ascii/AsciiCanvas.tsx` is the engine: a grid of character cells painted by a small "scene" function. It pauses off screen and in background tabs, and shows a finished still image when the visitor prefers reduced motion.
-- `AsciiScene` holds one shaded animation per page: galaxy (her universe), planet (home page), moonlit sea (memories), sunflower (365 reasons), diamond (treasure hunt), lotus (finale), dandelion (wishes) and butterfly (dedication). They live in `components/ascii/scenes/`. `AsciiRose` is the signature flower: with leaves and falling petals in the home page hero, and blooming behind the envelope at the private entrance.
-- Also: `AsciiGarden` (public pages), `AsciiHeart`, `AsciiField` (background ripples), `AsciiBanner` (block letters), plus the cake, envelope, gift boxes and record next to the features that use them.
-- `Opening` is the first thing visitors see on `/birthday`: stars, then the name, then a beating heart that bursts into petals. It plays once per browser session, can be skipped (button or Esc) or replayed from the hero, and never plays for reduced motion. Captions and timings are at the top of the file.
-- Every drawing is made of living dust (`living` on `AsciiCanvas`): characters fly in to form it, scatter from the pointer and flow back. `Decode` gathers titles from dust (`dust.ts`).
-- `Journey` (root layout) is the transition between pages. Each page has its own shape and colours in `LOOKS`; the admin and reduced motion skip it. `curtain.ts` makes drawings wait until they are uncovered.
-- `ClickBlooms` opens a flower wherever someone clicks. `AsciiPhoto` prints a photo as characters, then develops it into the real picture.
-- Icons are characters too: `components/ui/icons.tsx`. Panel frames are the `glass-dark`, `glass-light` and `sheet` utilities in `globals.css`.
+- `components/magic/MagicCanvas.tsx` runs one painted scene. It pauses off screen and in background tabs, and shows a finished still picture when the visitor prefers reduced motion. `draw.ts` holds the shared drawing vocabulary (glow, glint, rune, lantern, moth, moon).
+- `MagicScene` picks a scene from `scenes.ts`: academy (home page), orb (the door to her universe), orrery (her universe), paper boats (memories), starflower with exactly 365 lights (reasons), wayfinder (treasure hunt), moonflower (finale), moon moth (dedication), wish lanterns (wishes), fireflies and the sigil behind the private entrance.
+- `Opening` is the first thing visitors see on `/birthday`: a point of light writes the name, rings of letters close around it, and it bursts open. It plays once per browser session, can be skipped (button or Esc) or replayed from the hero, and never plays for reduced motion. Captions and timings are at the top of the file.
+- `Portal` (root layout) is the transition between pages. Each page has its own colours and star in `LOOKS`; the admin and reduced motion skip it. `curtain.ts` makes scenes wait until they are uncovered.
+- `SpellText` casts titles letter by letter, `WandTrail` follows the pointer and draws a charm on click, `EnchantedSky` is the background, and `DevelopingPhoto` clears photos out of mist.
+
+## Walk to Me
+
+A small full-screen game at `/private/walk`, opened from the card on the hub. She and her kitten walk past up to eight of the memories from `/admin` (milestones first) and find a birthday cake at the end. It opens with an unsigned letter: the last star is missing, and she must guess who is writing to her. Gates on the path ask her to draw a sign with her finger (any wobbly try is fine, and the kitten can cast it for her), each gives a clue, and the grumpy Gloom needs three signs before it gives the star back. The letter, clues and suspects are at the top and bottom of `LoveWalk.tsx`. Tap to hop, tap twice to hop higher, hold to float down under an umbrella; she cannot lose. On the way she rides a moon moth (hold to rise), drinks mystery potions (a heart magnet, a giant kitten to ride, moon jumps or a rain of hearts), starts a rainbow by gathering 15 hearts without a long gap (hearts count double), and looks for the letters L, O, V and E. Hearts add up across walks and unlock outfits and kittens; the list is in `wardrobe.ts`, and progress lives in her browser (`localStorage`). The game and its words are in `src/components/private/walk/LoveWalk.tsx`, the drawings in `art.ts`, the magical creatures and obstacles in `enchanted.ts`, the signs she draws in `spells.ts`, and the sounds in `src/lib/bells.ts`. If a device draws too slowly, the picture lowers its own resolution to stay smooth.
 
 ## Database (Supabase)
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/20261219000000_initial_schema.sql` (SQL editor, or `supabase db push` with the CLI).
+2. Run every file in `supabase/migrations/` in order (SQL editor, or `supabase db push` with the CLI).
 3. Optionally run `supabase/seed.sql` for clearly marked `[Placeholder]` private content (letter sections, exactly 365 reasons, timeline, treasure stages, gifts). It never seeds public wishes.
 
 Tables: `public_wishes`, `public_gallery`, `site_settings`, `private_memories`, `private_letter`, `love_reasons`, `music_tracks`, `treasure_stages`, `mystery_gifts`, `private_progress`, `admin_users`, `admin_audit_logs`, `rate_limits`. Storage buckets: `private-media` (private) and `public-gallery` (public). The public gallery was removed from the site, so `public_gallery` and its bucket stay empty and unused; they're kept so the schema doesn't change.
@@ -94,7 +95,7 @@ src/
     api/private/media/[...]     private files (private or admin session required)
     api/media/wish-avatar/[id]  a wish photo, only once the wish is approved
     api/admin/upload            local-store uploads (Supabase uploads go to signed URLs)
-  components/{ascii,animations,layout,private,public,admin,ui}
+  components/{magic,animations,layout,private,public,admin,ui}
   lib/
     auth/                       sessions (HS256 JWT), scrypt passwords, server guards
     store/                      data access: Supabase store, or local JSON store for dev

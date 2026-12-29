@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Eye, EyeOff, KeyRound, LoaderCircle } from "@/components/ui/icons";
 import { unlockPrivateWorld } from "@/app/private/actions";
 import { initialAuthState } from "@/lib/validation/auth";
-import { AsciiRose } from "@/components/ascii/AsciiRose";
-import { Decode } from "@/components/ascii/Decode";
+import { MagicScene } from "@/components/magic/MagicScene";
+import { SpellText } from "@/components/magic/SpellText";
 import { Envelope } from "@/components/private/Envelope";
 import { Ornament } from "@/components/ui/Ornament";
 import { site } from "@/data/site";
@@ -38,9 +38,9 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
 
   return (
     <div className="relative flex w-full max-w-lg flex-col items-center text-center">
-      {/* Hidden behind the envelope as a bud; the right secret word makes it bloom. */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 opacity-60">
-        <AsciiRose bloom={unlocked} cell={13} size={0.72} centerY={0.58} />
+      {/* Rings of letters asleep behind the envelope; the right secret word wakes them. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 opacity-80">
+        <MagicScene name={unlocked ? "sigilAwake" : "sigil"} className="h-full" />
       </div>
       {/* The title fades but keeps its space, so the letter rises into it instead of off the screen. */}
       <motion.div
@@ -61,9 +61,9 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.3 }}
-              className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"
+              className="mt-4 font-serif text-4xl text-ivory sm:text-5xl"
             >
-              <Decode>For My Love</Decode>
+              <SpellText>For My Love</SpellText>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0 }}
@@ -120,7 +120,7 @@ export function PrivateEntrance({ onEnter, onUnlocked }: { onEnter: () => void; 
                 aria-invalid={state.status === "error"}
                 aria-describedby="secret-feedback"
                 className="min-w-0 flex-1 bg-transparent py-2 text-base text-ivory placeholder:text-ivory/30 focus:outline-none"
-                placeholder="********"
+                placeholder="••••••••"
               />
               <button
                 type="button"

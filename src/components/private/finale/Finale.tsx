@@ -4,14 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarHeart, Camera, Film, Gift, Heart, RotateCcw, SkipForward, X } from "@/components/ui/icons";
-import { AsciiBanner } from "@/components/ascii/AsciiBanner";
-import { AsciiHeart } from "@/components/ascii/AsciiHeart";
-import { AsciiScene } from "@/components/ascii/AsciiScene";
-import { AsciiPhoto } from "@/components/ascii/AsciiPhoto";
-import { Decode } from "@/components/ascii/Decode";
+import { EnchantedTitle } from "@/components/magic/EnchantedTitle";
+import { MagicScene } from "@/components/magic/MagicScene";
+import { DevelopingPhoto } from "@/components/magic/DevelopingPhoto";
+import { SpellText } from "@/components/magic/SpellText";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
 import { Fireworks } from "@/components/animations/Fireworks";
-import { FloatingPetals } from "@/components/animations/FloatingPetals";
+import { FloatingMotes } from "@/components/animations/FloatingMotes";
 import { BirthdayCake } from "@/components/public/BirthdayCake";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import { useMusic } from "@/components/private/music/MusicProvider";
@@ -20,7 +19,7 @@ import type { Finale as FinaleData } from "@/lib/data/private";
 
 /**
  * Steps of the cinematic sequence and how long each one holds (ms).
- *  0 glow · 1 "Today is all about you." · 2 petals · 3 "Happy Birthday" ·
+ *  0 glow · 1 "Today is all about you." · 2 embers · 3 "Happy Birthday" ·
  *  4 cake · 5 candles light · 6 fireworks · 7 everything else revealed
  */
 const TIMINGS = [1800, 3200, 1600, 3200, 1800, 2200, 3200];
@@ -84,7 +83,7 @@ export function Finale({ data }: { data: FinaleData }) {
     <div className={`relative ${finale ? "" : "h-[calc(100dvh-5rem)] overflow-hidden"}`}>
       <Confetti ref={confetti} />
       <Fireworks active={step === 6 || surpriseOpen} intensity={surpriseOpen ? 1.3 : 1} />
-      {at(2) && <FloatingPetals count={reduce ? 0 : 28} seed={99 + run} className="z-[4]" />}
+      {at(2) && <FloatingMotes count={reduce ? 0 : 28} seed={99 + run} className="z-[4]" />}
 
       {/* A heart beats in the dark, then steps back behind the words */}
       <motion.div
@@ -95,7 +94,7 @@ export function Finale({ data }: { data: FinaleData }) {
         transition={{ duration: 1.2 }}
         className="pointer-events-none fixed inset-x-0 top-[14vh] z-0 px-4"
       >
-        <AsciiHeart className="mx-auto w-full max-w-2xl" />
+        <MagicScene name="fireflies" className="mx-auto h-[58vh] w-full max-w-3xl" />
       </motion.div>
 
       {!finale && (
@@ -117,9 +116,9 @@ export function Finale({ data }: { data: FinaleData }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 1.4 }}
-              className="font-serif text-4xl font-light text-ivory sm:text-6xl"
+              className="font-serif text-3xl text-ivory sm:text-5xl"
             >
-              <Decode>Today is all about you.</Decode>
+              <SpellText>Today is all about you.</SpellText>
             </motion.p>
           )}
         </AnimatePresence>
@@ -130,10 +129,10 @@ export function Finale({ data }: { data: FinaleData }) {
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
-            className="font-serif text-5xl leading-[1.05] font-light text-ivory sm:text-7xl"
+            className="font-serif text-4xl leading-[1.15] text-ivory sm:text-6xl"
           >
             Happy Birthday,
-            <AsciiBanner text="My Love" className="mx-auto mt-5 w-full max-w-xl" />
+            <EnchantedTitle text="My Love" className="mt-3 text-[1.35em]" />
           </motion.h1>
         )}
 
@@ -163,9 +162,9 @@ export function Finale({ data }: { data: FinaleData }) {
               transition={{ duration: 1.2, delay: reduce ? 0 : 0.3 }}
               className="sheet mx-auto mt-16 w-full max-w-sm p-2 pb-4"
             >
-              <div className="relative aspect-[4/5] overflow-hidden bg-[#1d0c12]">
+              <div className="relative aspect-[4/5] overflow-hidden bg-[#101c2a]">
                 {data.photoUrl ? (
-                  <AsciiPhoto src={data.photoUrl} alt="Our favourite photograph" className="size-full" />
+                  <DevelopingPhoto src={data.photoUrl} alt="Our favourite photograph" className="size-full" />
                 ) : (
                   <div className="flex size-full flex-col items-center justify-center gap-2 text-gold/50">
                     <Camera className="size-9" aria-hidden />
@@ -190,8 +189,8 @@ export function Finale({ data }: { data: FinaleData }) {
               )}
             </motion.div>
 
-            {/* A lotus opens over still water before the last words */}
-            <AsciiScene name="lotus" className="-mx-4 mt-14 h-72 sm:mx-0 sm:h-[26rem]" />
+            {/* A moonflower opens over still water before the last words */}
+            <MagicScene name="moonflower" className="-mx-4 mt-14 h-72 sm:mx-0 sm:h-[26rem]" />
 
             {/* Final letter */}
             <motion.article
@@ -200,7 +199,7 @@ export function Finale({ data }: { data: FinaleData }) {
               transition={{ duration: 1.2, delay: reduce ? 0 : 1.6 }}
               className="sheet relative mx-auto mt-14 max-w-xl px-4 pt-20 pb-10 sm:px-10"
             >
-              <div className="absolute left-1/2 top-0 -translate-x-1/2">
+              <div className="absolute -top-9 left-1/2 -translate-x-1/2">
                 <WaxSeal size={70} />
               </div>
               {data.placeholder.message && <PlaceholderBadge tone="light" />}
@@ -246,7 +245,7 @@ export function Finale({ data }: { data: FinaleData }) {
       {/* Final surprise */}
       <AnimatePresence>
         {surpriseOpen && (
-          <motion.div role="dialog" aria-modal="true" aria-label={data.surprise.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#0d0709]/85 p-4" onClick={() => setSurpriseOpen(false)}>
+          <motion.div role="dialog" aria-modal="true" aria-label={data.surprise.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#060d16]/85 p-4" onClick={() => setSurpriseOpen(false)}>
             <motion.div
               initial={{ scaleY: 0.05, opacity: 0 }}
               animate={{ scaleY: 1, opacity: 1 }}
@@ -258,7 +257,7 @@ export function Finale({ data }: { data: FinaleData }) {
               <button type="button" onClick={() => setSurpriseOpen(false)} aria-label="Close" className="absolute right-4 top-4 grid size-10 place-items-center text-ivory/60 hover:bg-white/10">
                 <X className="size-5" />
               </button>
-              <div className="mx-auto grid size-20 place-items-center bg-gold text-burgundy">
+              <div className="mx-auto grid size-20 place-items-center rounded-full bg-gold text-burgundy">
                 <Gift className="size-9" aria-hidden />
               </div>
               <p className="mt-6 text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Your real-world surprise</p>

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Music2, Pause, Play, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "@/components/ui/icons";
-import { Decode } from "@/components/ascii/Decode";
+import { SpellText } from "@/components/magic/SpellText";
 import { Ornament } from "@/components/ui/Ornament";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import { useMusic } from "@/components/private/music/MusicProvider";
@@ -27,7 +27,7 @@ export function MusicPlayer() {
     <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 sm:pt-16">
       <header className="text-center">
         <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter III</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>Our Music</Decode></h1>
+        <h1 className="mt-4 font-serif text-4xl text-ivory sm:text-5xl"><SpellText>Our Music</SpellText></h1>
         <Ornament className="mt-6" symbol="heart" />
       </header>
 
@@ -59,7 +59,7 @@ export function MusicPlayer() {
               value={music.started ? music.time : 0}
               onChange={(e) => music.seek(Number(e.target.value))}
               disabled={!music.started || !music.duration}
-              className="w-full accent-[#c6a16b]"
+              className="w-full accent-[#d9a15b]"
             />
             <div className="mt-1 flex justify-between text-xs text-ivory/45 tabular-nums">
               <span>{formatTime(music.started ? music.time : 0)}</span>
@@ -105,7 +105,7 @@ export function MusicPlayer() {
               step={0.01}
               value={music.volume}
               onChange={(e) => music.setVolume(Number(e.target.value))}
-              className="w-full accent-[#c6a16b]"
+              className="w-full accent-[#d9a15b]"
             />
           </div>
           {music.error && <p role="status" className="mt-4 text-sm text-rose-soft">{music.error}</p>}

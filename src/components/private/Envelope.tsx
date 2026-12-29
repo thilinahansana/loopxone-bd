@@ -1,148 +1,42 @@
-"use client";
-
-import { useMemo } from "react";
-import { AsciiCanvas, CELL_ASPECT, type Scene } from "@/components/ascii/AsciiCanvas";
-import { blockText } from "@/components/ascii/font";
-
-const COLS = 54;
-const ENV_ROWS = 18;
-/** Empty rows above the envelope for the flap and the letter to rise into. */
-const HEADROOM = 11;
-const ROWS = ENV_ROWS + HEADROOM;
-const MID = (COLS - 1) / 2;
-const FLAP = 10;
-
-const C = {
-  edge: "#c6a16b",
-  body: "#6b2c3c",
-  fold: "#a37a4a",
-  lining: "#8a3a4b",
-  inside: "#160a10",
-  front: "#2b1119",
-  sheet: "#fbf3e6",
-  paper: "#a8834f",
-  ink: "#6b2737",
-  rule: "#c9b28c",
-  shine: "#fff3dc",
-  seal: "#d8949b",
-};
-
-const ease = (v: number) => {
-  const k = Math.min(1, Math.max(0, v));
-  return k * k * (3 - 2 * k);
-};
-
-const SEAL = [" .---. ", "(  L  )", " '---' "];
+import { WaxSeal } from "@/components/ui/Illustrations";
 
 /**
- * An envelope drawn with characters. `open` breaks the seal, folds the flap
- * back and slides the letter up out of the pocket. The letter's lower part
- * always stays behind the pocket, so the opening is never empty.
- * `title` is set in block letters (up to about 8), `note` below it.
+ * A sealed letter. `open` breaks the wax, folds the flap back and lifts the
+ * page out of its pocket. All of the motion lives in globals.css.
  */
-export function Envelope({ open, title: heading, note }: { open: boolean; title: string; note: string }) {
-  const scene = useMemo<Scene>(() => {
-    const title = blockText(heading);
-    let openedAt: number | null = null;
-    return (g, t) => {
-      if (open) openedAt ??= t;
-      const since = openedAt === null ? 0 : g.still ? 60 : t - openedAt;
-      const top = HEADROOM;
-      const bottom = ROWS - 1;
-      // 1 = closed, 0 = edge-on, -1 = folded back.
-      const flap = 1 - 2 * ease(since / 0.9);
-      const rise = Math.round(ease((since - 0.8) / 1.1) * 9);
-      /** Row where the front pocket starts at column x. */
-      const pocket = (x: number) => top + (1 - Math.abs(x - MID) / MID) * (FLAP - 1);
-
-      // Inside of the envelope
-      for (let y = top + 1; y < bottom; y++) for (let x = 1; x < COLS - 1; x++) g.back(x, y, C.inside);
-
-      // Flap folded back: stands up behind the letter, wide at the fold
-      if (flap < -0.05) {
-        const h = -flap * FLAP;
-        for (let x = 0; x < COLS; x++) {
-          const tip = top - (1 - Math.abs(x - MID) / MID) * h;
-          for (let y = Math.ceil(tip); y < top; y++) if ((x + y * 2) % 4 === 0) g.put(x, y, ":", C.lining);
-          g.put(x, tip, x < MID ? "/" : "\\", C.edge);
-        }
-      }
-
-      // Letter
-      const lt = top + 1 - rise;
-      for (let y = lt; y < bottom; y++) {
-        for (let x = 5; x <= COLS - 6; x++) {
-          if (y > pocket(x)) continue;
-          g.back(x, y, C.sheet);
-          const side = x === 5 || x === COLS - 6;
-          const row = y - lt;
-          if (row === 0) g.put(x, y, side ? "." : "-", C.paper);
-          else if (side) g.put(x, y, "|", C.paper);
-          else if (row > 10 && row % 2 === 0 && x % 2 === 0) g.put(x, y, ".", C.rule);
-          else g.put(x, y, " ", C.paper);
-        }
-      }
-      const typed = openedAt === null ? 0 : Math.floor((since - 1.2) * 34);
-      title.forEach((row, i) => {
-        const x0 = Math.round(MID - (row.length - 1) / 2);
-        for (let c = 0; c < Math.min(typed, row.length); c++) if (row[c] === "#") g.put(x0 + c, lt + 2 + i, "#", C.ink);
-      });
-      const nx = Math.round(MID - (note.length - 1) / 2);
-      g.text(nx, lt + 8, note.slice(0, Math.max(0, typed - 44)), C.ink);
-
-      // Front pocket
-      for (let x = 0; x < COLS; x++) {
-        const start = pocket(x);
-        const seam = bottom - (1 - Math.abs(x - MID) / MID) * (ENV_ROWS - FLAP - 1);
-        for (let y = Math.ceil(start); y < bottom; y++) {
-          g.back(x, y, C.front);
-          g.put(x, y, y > seam ? ((x + y) % 2 ? "." : " ") : (x * 3 + y) % 5 === 0 ? "." : " ", C.body);
-        }
-        g.put(x, seam, x < MID ? "/" : "\\", C.fold);
-        g.put(x, start, x < MID ? "\\" : "/", C.edge);
-      }
-
-      // Flap still closed, covering the opening
-      if (flap > 0.05) {
-        const h = flap * FLAP;
-        for (let x = 0; x < COLS; x++) {
-          const tip = top + (1 - Math.abs(x - MID) / MID) * h;
-          for (let y = top + 1; y < tip; y++) g.back(x, y, C.front);
-          for (let y = top + 1; y < tip; y++) g.put(x, y, (x + y * 2) % 4 === 0 ? ":" : " ", C.lining);
-          g.put(x, tip, x < MID ? "\\" : "/", C.edge);
-        }
-      }
-
-      // Frame: the top edge only shows while the letter is not in front of it
-      for (let y = top + 1; y < bottom; y++) {
-        g.put(0, y, "|", C.edge);
-        g.put(COLS - 1, y, "|", C.edge);
-      }
-      for (let x = 0; x < COLS; x++) {
-        const corner = x === 0 || x === COLS - 1;
-        g.put(x, bottom, corner ? "+" : "=", C.edge);
-        if (!rise || x < 5 || x > COLS - 6) g.put(x, top, corner ? "+" : "-", C.edge);
-      }
-
-      // Seal: whole, then flying apart
-      const sy = top + FLAP - 1;
-      if (!open) {
-        const glint = Math.floor(t * 3) % 9;
-        SEAL.forEach((row, i) => g.text(MID - 3, sy + i - 1, row, glint === i ? C.shine : C.seal));
-      } else if (since < 0.8) {
-        for (let i = 0; i < 14; i++) {
-          const a = (i / 14) * Math.PI * 2;
-          const d = since * 15;
-          g.put(MID + (Math.cos(a) * d) / CELL_ASPECT, sy + Math.sin(a) * d * 0.7 + since * since * 8, "*+.'"[i % 4], C.seal);
-        }
-      }
-    };
-  }, [heading, note, open]);
-
+export function Envelope({ open, title, note }: { open: boolean; title: string; note: string }) {
   return (
-    <div className="relative mx-auto w-full max-w-[25rem]">
-      <p className="sr-only">{heading}, {note}</p>
-      <AsciiCanvas scene={scene} cols={COLS} rows={ROWS} fps={24} stillAt={0} />
+    <div className="envelope relative mx-auto aspect-[30/29] w-full max-w-[25rem]" data-open={open}>
+      <div className="absolute inset-x-0 bottom-0 h-[62%]">
+        <div className="absolute inset-0 rounded-md bg-[#2a1d4a] shadow-[0_26px_60px_-14px_rgb(0_0_0/0.8)]" />
+        <div className="envelope-letter absolute inset-x-[7%] top-[4%] bottom-[3%] rounded-sm bg-[radial-gradient(120%_90%_at_50%_0%,#fdf6e4,#ecd9ae)] px-4 pt-[7%] text-center text-[#4a2560]">
+          <p className="font-script text-4xl leading-tight sm:text-5xl">{title}</p>
+          <p className="mt-1 font-serif text-base italic opacity-75">{note}</p>
+        </div>
+        {/* Pocket */}
+        <svg aria-hidden viewBox="0 0 400 240" preserveAspectRatio="none" className="absolute inset-0 z-[3] size-full">
+          <defs>
+            <linearGradient id="pocket" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#7d62ac" />
+              <stop offset="1" stopColor="#4a3479" />
+            </linearGradient>
+          </defs>
+          <path d="M0 4 200 134 400 4v228q0 8-8 8H8q-8 0-8-8Z" fill="url(#pocket)" />
+          <path d="M2 238 170 112M398 238 230 112" stroke="#f6d399" strokeOpacity=".35" strokeWidth="1.5" />
+          <path d="M0 4 200 134 400 4" fill="none" stroke="#e0b476" strokeWidth="2" />
+          {[[60, 180], [110, 214], [340, 182], [290, 216], [200, 200], [34, 110], [368, 112]].map(([x, y]) => (
+            <path key={x} d={`M${x} ${y - 6}l1.500 4.500 4.500 1.500-4.500 1.500-1.500 4.500-1.500-4.500-4.500-1.500 4.500-1.500Z`} fill="#f6d399" opacity=".5" />
+          ))}
+        </svg>
+        {/* Flap */}
+        <svg aria-hidden viewBox="0 0 400 146" preserveAspectRatio="none" className="envelope-flap absolute inset-x-0 top-0 h-[61%] w-full">
+          <path d="M4 0h392q6 2 0 7L212 138q-12 9-24 0L4 7q-6-5 0-7Z" fill="#8a6fbb" stroke="#e0b476" strokeWidth="2" />
+          <path d="M40 8h320L206 116q-6 5-12 0Z" fill="none" stroke="#f6d399" strokeOpacity=".35" strokeWidth="1.2" />
+        </svg>
+        <div className="envelope-seal absolute top-[57%] left-1/2 -translate-x-1/2 -translate-y-1/2">
+          <WaxSeal size={78} />
+        </div>
+      </div>
     </div>
   );
 }

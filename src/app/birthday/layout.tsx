@@ -1,35 +1,35 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { PublicNav } from "@/components/layout/PublicNav";
-import { AsciiGarden } from "@/components/ascii/AsciiGarden";
-import { ClickBlooms } from "@/components/ascii/ClickBlooms";
-import { AsciiField } from "@/components/ascii/AsciiField";
+import { MagicScene } from "@/components/magic/MagicScene";
+import { WandTrail } from "@/components/magic/WandTrail";
+import { EnchantedSky } from "@/components/magic/EnchantedSky";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Happy Birthday, My Love! <3", template: "%s · Happy Birthday, My Love!" },
+  title: { absolute: "Happy Birthday, My Love!", template: "%s · Happy Birthday, My Love!" },
   description: "Today, the world celebrates someone truly special. Leave My Love a birthday wish.",
   openGraph: {
-    title: "Happy Birthday, My Love! <3",
+    title: "Happy Birthday, My Love!",
     description: "Today, the world celebrates someone truly special. Leave My Love a birthday wish.",
     type: "website",
   },
 };
 
-export const viewport: Viewport = { themeColor: "#fbf6ef" };
+export const viewport: Viewport = { themeColor: "#0d1927" };
 
 export default function BirthdayLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="theme-paper relative isolate min-h-dvh overflow-clip bg-cream text-ink">
-      {/* Heart-shaped waves of characters behind everything */}
+      {/* The night sky over the lake, behind everything */}
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-        <AsciiField tone="paper" />
+        <EnchantedSky />
       </div>
 
       <PublicNav />
       {children}
 
-      <AsciiGarden tone="paper" className="relative mt-6" />
+      <MagicScene name="boats" className="relative mt-6 h-64 sm:h-80" />
       <footer className="safe-bottom relative border-t border-wine/10 px-5 pt-8 text-center">
         <p className="font-serif text-lg text-wine/80 italic">Celebrating My Love · {site.birthdayLabel}</p>
         <p className="mt-2 text-xs text-ink/45">
@@ -38,7 +38,7 @@ export default function BirthdayLayout({ children }: { children: React.ReactNode
           </Link>
         </p>
       </footer>
-      <ClickBlooms />
+      <WandTrail />
     </div>
   );
 }

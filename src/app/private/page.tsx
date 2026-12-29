@@ -1,6 +1,6 @@
 import { hasSession } from "@/lib/auth/guards";
-import { FloatingPetals } from "@/components/animations/FloatingPetals";
-import { AsciiField } from "@/components/ascii/AsciiField";
+import { FloatingMotes } from "@/components/animations/FloatingMotes";
+import { EnchantedSky } from "@/components/magic/EnchantedSky";
 import { PrivateGate } from "@/components/private/PrivateGate";
 import { PrivateHub } from "@/components/private/PrivateHub";
 
@@ -10,9 +10,9 @@ export default async function PrivatePage() {
   return (
     <main className="relative isolate flex min-h-dvh flex-col items-center overflow-clip bg-night px-4 py-12 sm:py-16">
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-        <AsciiField tone="night" />
+        <EnchantedSky />
       </div>
-      <FloatingPetals count={18} seed={13} />
+      <FloatingMotes count={18} seed={13} />
 
       <div className="relative z-10 flex w-full flex-1 items-center justify-center">
         {/* The hub is only rendered (and sent to the browser) for a valid session. */}

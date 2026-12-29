@@ -5,8 +5,8 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Eye, Heart, Search, Shuffle, Sparkles, Sun, X } from "@/components/ui/icons";
 import { toggleFavoriteReason } from "@/app/private/actions";
-import { AsciiScene } from "@/components/ascii/AsciiScene";
-import { Decode } from "@/components/ascii/Decode";
+import { MagicScene } from "@/components/magic/MagicScene";
+import { SpellText } from "@/components/magic/SpellText";
 import { Ornament } from "@/components/ui/Ornament";
 import { ReasonCard } from "@/components/private/reasons/ReasonCard";
 import { REASON_CATEGORIES, REASON_CATEGORY_LABELS, type ReasonCategory } from "@/lib/store/types";
@@ -115,9 +115,9 @@ export function ReasonsExplorer({ initial }: { initial: Reason[] }) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
       <header className="text-center">
-        <AsciiScene name="sunflower" className="mb-6 h-72 sm:h-[26rem]" />
+        <MagicScene name="starflower" className="mb-6 h-72 sm:h-[26rem]" />
         <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter IV</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>365 Reasons I Love You</Decode></h1>
+        <h1 className="mt-4 font-serif text-4xl text-ivory sm:text-5xl"><SpellText>365 Reasons I Love You</SpellText></h1>
         <Ornament className="mt-6" symbol="heart" />
         <p className="mx-auto mt-6 max-w-lg font-serif text-lg text-ivory/70 italic">
           One for every day of your new year. You’ve opened {revealed.size} of {reasons.length}.
@@ -215,7 +215,7 @@ export function ReasonsExplorer({ initial }: { initial: Reason[] }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSpotlight(null)}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0d0709]/90 p-5"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#060d16]/90 p-5"
           >
             <motion.div
               initial={{ scale: 0.8, y: 40 }}

@@ -1,19 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-/** Character cell that everything snaps to. */
-const CELL = { w: 9, h: 16 };
-/** A spark burns down through these as it dies. */
-const BURN = [".", "'", ":", "+", "*", "#"];
+import { glint, glow } from "@/components/magic/draw";
 
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string };
 type Rocket = { x: number; y: number; vy: number; targetY: number; color: string };
 
-const COLORS = ["#f4e2bf", "#e3c99a", "#c6a16b", "#ffd98a", "#f3d3d1", "#b86f78"];
+const COLORS = ["#f6d399", "#ffc46b", "#b48bea", "#a9dcd6", "#f2a3c4", "#72b4da"];
 
 /**
- * Golden fireworks made of characters. Runs only while `active`, pauses when the tab
+ * Charms thrown into the sky that open as rings, stars and flowers. Runs only while `active`, pauses when the tab
  * is hidden, uses fewer particles on small screens and renders nothing for
  * visitors who prefer reduced motion.
  */
@@ -36,7 +32,6 @@ export function Fireworks({ active, intensity = 1 }: { active: boolean; intensit
     resize();
     window.addEventListener("resize", resize);
 
-    const family = getComputedStyle(canvas).fontFamily;
     const small = window.innerWidth < 640;
     const perBurst = Math.round((small ? 45 : 80) * intensity);
     const rockets: Rocket[] = [];
@@ -57,11 +52,14 @@ export function Fireworks({ active, intensity = 1 }: { active: boolean; intensit
     };
 
     const burst = (r: Rocket) => {
+      const shape = Math.floor(Math.random() * 3);
+      const petals = 4 + Math.floor(Math.random() * 4);
       for (let i = 0; i < perBurst; i++) {
-        const a = (Math.PI * 2 * i) / perBurst + Math.random() * 0.2;
-        const s = 1.5 + Math.random() * 4.5;
-        const max = 60 + Math.random() * 40;
-        particles.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: max, max, color: Math.random() > 0.3 ? r.color : "#fffaf0" });
+        const a = (Math.PI * 2 * i) / perBurst;
+        // A ring, a star or a many-petalled flower
+        const s = shape === 0 ? (i % 3 ? 5 : 2.6) : shape === 1 ? 2 + 4 * Math.abs(Math.cos((a * petals) / 2)) ** 3 : 3 + 2.6 * Math.cos(a * petals);
+        const max = 80 + Math.random() * 45;
+        particles.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: max, max, color: Math.random() > 0.25 ? r.color : "#fffaf0" });
       }
     };
 
@@ -74,17 +72,13 @@ export function Fireworks({ active, intensity = 1 }: { active: boolean; intensit
       if (frame % Math.round(38 / intensity) === 0) launch();
 
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      ctx.font = `600 15px ${family}`;
-      const stamp = (ch: string, x: number, y: number) => ctx.fillText(ch, Math.round(x / CELL.w) * CELL.w, Math.round(y / CELL.h) * CELL.h);
+      ctx.globalCompositeOperation = "lighter";
 
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.y += r.vy;
         r.vy *= 0.985;
-        ctx.fillStyle = r.color;
-        stamp("|", r.x, r.y);
-        stamp(":", r.x, r.y + CELL.h);
-        stamp(".", r.x, r.y + CELL.h * 2);
+        for (let j = 0; j < 7; j++) glow(ctx, r.x + Math.sin((r.y + j * 9) * 0.05) * 5, r.y + j * 9, 13 - j * 1.5, r.color, 1 - j / 7);
         if (r.y <= r.targetY || r.vy > -2) {
           burst(r);
           rockets.splice(i, 1);
@@ -93,7 +87,7 @@ export function Fireworks({ active, intensity = 1 }: { active: boolean; intensit
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.vx *= 0.975;
-        p.vy = p.vy * 0.975 + 0.05;
+        p.vy = p.vy * 0.975 + 0.022;
         p.x += p.vx;
         p.y += p.vy;
         p.life--;
@@ -101,8 +95,12 @@ export function Fireworks({ active, intensity = 1 }: { active: boolean; intensit
           particles.splice(i, 1);
           continue;
         }
+        const k = p.life / p.max;
+        glow(ctx, p.x, p.y, 11 * k + 3, p.color, k);
         ctx.fillStyle = p.color;
-        stamp(BURN[Math.min(BURN.length - 1, Math.floor((p.life / p.max) * BURN.length))], p.x, p.y);
+        ctx.globalAlpha = k;
+        glint(ctx, p.x, p.y, 4.5 * k + 1, p.life * 0.06);
+        ctx.globalAlpha = 1;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -116,5 +114,5 @@ export function Fireworks({ active, intensity = 1 }: { active: boolean; intensit
     };
   }, [active, intensity]);
 
-  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 z-[5] h-full w-full font-sans" />;
+  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 z-[5] h-full w-full" />;
 }
