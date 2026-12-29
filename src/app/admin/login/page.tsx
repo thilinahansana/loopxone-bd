@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { hasSession } from "@/lib/auth/guards";
-import { AsciiField } from "@/components/ascii/AsciiField";
+import { EnchantedSky } from "@/components/magic/EnchantedSky";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
 export default async function AdminLoginPage() {
@@ -8,7 +8,7 @@ export default async function AdminLoginPage() {
   return (
     <main className="relative isolate flex min-h-dvh items-center justify-center px-4 py-16">
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-        <AsciiField tone="night" />
+        <EnchantedSky />
       </div>
       <AdminLoginForm />
     </main>

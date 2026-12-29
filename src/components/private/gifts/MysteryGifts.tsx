@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Map as MapIcon, X } from "@/components/ui/icons";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
-import { Decode } from "@/components/ascii/Decode";
+import { SpellText } from "@/components/magic/SpellText";
 import { Ornament } from "@/components/ui/Ornament";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import { GiftBox } from "@/components/private/gifts/GiftBox";
@@ -58,7 +58,7 @@ export function MysteryGifts({ gifts }: { gifts: Gift[] }) {
       <Confetti ref={confetti} />
       <header className="text-center">
         <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter VI</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>Mystery Gifts</Decode></h1>
+        <h1 className="mt-4 font-serif text-4xl text-ivory sm:text-5xl"><SpellText>Mystery Gifts</SpellText></h1>
         <Ornament className="mt-6" symbol="heart" />
         <p className="mx-auto mt-6 max-w-lg font-serif text-lg text-ivory/70 italic">
           Four little boxes, each holding a piece of my heart. Some only open once the treasure is found.
@@ -118,7 +118,7 @@ export function MysteryGifts({ gifts }: { gifts: Gift[] }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setReading(null)}
-            className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#0d0709]/90 p-4"
+            className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#060d16]/90 p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.85, y: 40 }}
@@ -128,10 +128,10 @@ export function MysteryGifts({ gifts }: { gifts: Gift[] }) {
               onClick={(e) => e.stopPropagation()}
               className="sheet relative my-auto w-full max-w-lg px-5 py-10 text-center sm:px-10"
             >
-              <button type="button" onClick={() => setReading(null)} aria-label="Close" className="absolute right-4 top-4 grid size-10 place-items-center text-[#8f6c3c] hover:bg-[#8f6c3c]/10">
+              <button type="button" onClick={() => setReading(null)} aria-label="Close" className="absolute right-4 top-4 grid size-10 place-items-center text-[#855516] hover:bg-[#855516]/10">
                 <X className="size-5" />
               </button>
-              <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-[#8f6c3c] uppercase">Gift {reading.number}</p>
+              <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-[#855516] uppercase">Gift {reading.number}</p>
               <h2 className="mt-2 font-script text-5xl text-rose-deep">{reading.title}</h2>
               {reading.placeholder && <PlaceholderBadge tone="light" className="mt-3" />}
               {reading.imageUrl && (

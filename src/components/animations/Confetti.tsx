@@ -1,19 +1,17 @@
 "use client";
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
+import { glint, glow } from "@/components/magic/draw";
 
 export type ConfettiHandle = { burst: (originX?: number, originY?: number) => void };
 
-type Piece = { x: number; y: number; vx: number; vy: number; color: string; life: number; glyph: string };
+type Piece = { x: number; y: number; vx: number; vy: number; color: string; life: number; size: number; spin: number };
 
-const DEFAULT_COLORS = ["#c6a16b", "#a8834f", "#d48b94", "#b86f78", "#8a3a4b", "#e3c99a"];
-const GLYPHS = ["*", "+", "o", "<3", "%", "~", "/", "\\", "#", "."];
-/** Pieces snap to character cells of this size. */
-const CELL = { w: 10, h: 18 };
+const DEFAULT_COLORS = ["#ffc46b", "#f6d399", "#b48bea", "#a9dcd6", "#f2a3c4"];
 
 /**
- * Confetti made of characters (no dependency). Call `burst()` from a ref.
- * Does nothing when the visitor prefers reduced motion.
+ * A burst of spell-light: glowing stars that hang in the air, swirl and fade.
+ * Call `burst()` from a ref. Does nothing for reduced motion.
  */
 export const Confetti = forwardRef<ConfettiHandle, { colors?: string[]; autoBurst?: boolean }>(
   function Confetti({ colors = DEFAULT_COLORS, autoBurst = false }, ref) {
@@ -30,18 +28,19 @@ export const Confetti = forwardRef<ConfettiHandle, { colors?: string[]; autoBurs
 
       pieces.current = pieces.current.filter((p) => p.life > 0 && p.y < canvas.height / dpr + 40);
       for (const p of pieces.current) {
-        p.vy += 0.16;
-        p.vx *= 0.99;
-        p.vy *= 0.99;
+        // Slows quickly, then drifts on a slow curl instead of dropping.
+        p.vx = p.vx * 0.955 + Math.sin(p.life * 0.05 + p.spin) * 0.06;
+        p.vy = p.vy * 0.955 + 0.035;
         p.x += p.vx;
         p.y += p.vy;
         p.life -= 1;
+        const fade = Math.min(1, p.life / 60);
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.font = `600 16px ${getComputedStyle(canvas).fontFamily}`;
-        ctx.globalAlpha = p.life > 40 ? 1 : p.life > 20 ? 0.6 : 0.3;
+        glow(ctx, p.x, p.y, p.size * 3, p.color, fade * 0.65);
+        ctx.globalAlpha = fade * (0.6 + 0.4 * Math.sin(p.life * 0.3 + p.spin));
         ctx.fillStyle = p.color;
-        ctx.fillText(p.glyph, Math.round(p.x / CELL.w) * CELL.w, Math.round(p.y / CELL.h) * CELL.h);
+        glint(ctx, p.x, p.y, p.size, p.life * 0.03 + p.spin);
         ctx.restore();
       }
 
@@ -60,15 +59,16 @@ export const Confetti = forwardRef<ConfettiHandle, { colors?: string[]; autoBurs
         const amount = w < 640 ? 90 : 160;
         for (let i = 0; i < amount; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const speed = 4 + Math.random() * 9;
+          const speed = 4 + Math.random() * 17;
           pieces.current.push({
             x: ox,
             y: oy,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 6,
+            vy: Math.sin(angle) * speed - 3,
             color: colors[Math.floor(Math.random() * colors.length)],
             life: 140 + Math.random() * 80,
-            glyph: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+            size: 3 + Math.random() * 8,
+            spin: Math.random() * 6,
           });
         }
         if (frame.current === null) frame.current = requestAnimationFrame(loop);
@@ -101,7 +101,7 @@ export const Confetti = forwardRef<ConfettiHandle, { colors?: string[]; autoBurs
       <canvas
         ref={canvasRef}
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[60] h-full w-full font-sans"
+        className="pointer-events-none fixed inset-0 z-[60] h-full w-full"
       />
     );
   },

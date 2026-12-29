@@ -8,17 +8,14 @@ type RevealProps = HTMLMotionProps<"div"> & {
   inView?: boolean;
 };
 
-/** Moves in whole steps, like lines being printed, instead of gliding. */
-const inSteps = (t: number) => Math.ceil(t * 9) / 9;
-
-/** Prints its content into place, a few lines at a time. */
+/** Lifts its content out of the mist and lets it settle. */
 export function Reveal({ delay = 0, inView = false, children, ...rest }: RevealProps) {
-  const target = { opacity: 1, y: 0 };
+  const target = { opacity: 1, y: 0, scale: 1 };
   return (
     <motion.div
-      initial={{ opacity: 0, y: 27 }}
+      initial={{ opacity: 0, y: 38, scale: 0.975 }}
       {...(inView ? { whileInView: target, viewport: { once: true, margin: "-60px" } } : { animate: target })}
-      transition={{ duration: 0.55, delay, ease: inSteps }}
+      transition={{ duration: 1, delay, ease: [0.16, 1, 0.3, 1] }}
       {...rest}
     >
       {children}

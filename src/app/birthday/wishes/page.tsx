@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, X } from "@/components/ui/icons";
-import { AsciiScene } from "@/components/ascii/AsciiScene";
+import { MagicScene } from "@/components/magic/MagicScene";
 import { Reveal } from "@/components/animations/Reveal";
 import { SectionHeading } from "@/components/public/SectionHeading";
 import { ShareButtons } from "@/components/public/ShareButtons";
@@ -42,11 +42,11 @@ export default async function WishesPage({
 
   return (
     <main className="mx-auto max-w-6xl px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
-      <AsciiScene name="dandelion" cell={12} className="mx-auto -mt-6 mb-4 h-64 max-w-3xl sm:h-80" />
+      <MagicScene name="wishes" className="mx-auto -mt-6 mb-4 h-64 max-w-3xl sm:h-80" />
       <SectionHeading
-        eyebrow="The wish wall"
+        eyebrow="The lantern shore"
         title="Wishes for My Love"
-        description="A wall full of love from friends, family, and everyone who wants to make her birthday a little brighter."
+        description="Every lantern carries a wish. These ones come from friends, family and everyone who wants to make her birthday a little brighter."
       />
 
       <div id="leave-a-wish" className="mx-auto mt-12 max-w-2xl scroll-mt-28">
@@ -61,7 +61,7 @@ export default async function WishesPage({
             {result.total > 0 ? `${result.total} ${result.total === 1 ? "wish" : "wishes"} so far` : "The wall"}
           </h2>
           {!isEmptyWall && (
-            <form role="search" action="/birthday/wishes#wall" className="flex w-full max-w-xs items-center gap-2 border border-wine/15 bg-white/70 py-1 pr-1 pl-4 focus-within:border-gold sm:w-auto">
+            <form role="search" action="/birthday/wishes#wall" className="flex w-full max-w-xs items-center gap-2 rounded-full border border-wine/25 bg-white/5 py-1 pr-1 pl-4 focus-within:border-gold sm:w-auto">
               <Search className="size-4 shrink-0 text-ink/40" aria-hidden />
               <label htmlFor="wish-search" className="sr-only">
                 Search wishes by name
@@ -104,7 +104,7 @@ export default async function WishesPage({
         ) : (
           <div className="mt-10">
             <div className="mx-auto max-w-xl text-center">
-              <p className="font-serif text-2xl text-wine">The wall is waiting for its first wish {"[<3]"}</p>
+              <p className="font-serif text-2xl text-wine">The wall is waiting for its first wish</p>
               <p className="mt-2 text-sm text-ink/60">
                 {result.configured
                   ? "Be the first to leave a message. Here are a few ideas to get you started:"
@@ -126,7 +126,7 @@ export default async function WishesPage({
         {result.pageCount > 1 && (
           <nav aria-label="Wish pages" className="mt-10 flex items-center justify-center gap-3">
             {result.page > 1 ? (
-              <Link href={pageHref(result.page - 1, q)} className="inline-flex min-h-11 items-center gap-1 border border-wine/20 px-4 text-xs font-semibold tracking-[0.06em] text-wine uppercase hover:bg-white">
+              <Link href={pageHref(result.page - 1, q)} className="inline-flex min-h-11 items-center gap-1 border border-wine/20 px-4 text-xs font-semibold tracking-[0.06em] text-wine uppercase hover:bg-white/10">
                 <ChevronLeft className="size-4" aria-hidden /> Newer
               </Link>
             ) : null}
@@ -134,7 +134,7 @@ export default async function WishesPage({
               Page {result.page} of {result.pageCount}
             </span>
             {result.page < result.pageCount ? (
-              <Link href={pageHref(result.page + 1, q)} className="inline-flex min-h-11 items-center gap-1 border border-wine/20 px-4 text-xs font-semibold tracking-[0.06em] text-wine uppercase hover:bg-white">
+              <Link href={pageHref(result.page + 1, q)} className="inline-flex min-h-11 items-center gap-1 border border-wine/20 px-4 text-xs font-semibold tracking-[0.06em] text-wine uppercase hover:bg-white/10">
                 Older <ChevronRight className="size-4" aria-hidden />
               </Link>
             ) : null}

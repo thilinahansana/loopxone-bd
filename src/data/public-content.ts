@@ -30,12 +30,12 @@ export const exampleWishes = [
 ];
 
 export const avatarPresets = [
-  { id: "rose", label: "Rose", glyph: "@}-" },
-  { id: "balloon", label: "Balloon", glyph: "()~" },
-  { id: "cake", label: "Cake", glyph: "ii=" },
-  { id: "star", label: "Star", glyph: "*" },
-  { id: "heart", label: "Heart", glyph: "<3" },
-  { id: "gift", label: "Gift", glyph: "[+]" },
+  { id: "rose", label: "Rose" },
+  { id: "balloon", label: "Balloon" },
+  { id: "cake", label: "Cake" },
+  { id: "star", label: "Star" },
+  { id: "heart", label: "Heart" },
+  { id: "gift", label: "Gift" },
 ] as const;
 
 export type AvatarPresetId = (typeof avatarPresets)[number]["id"];

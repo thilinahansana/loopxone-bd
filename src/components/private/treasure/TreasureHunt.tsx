@@ -7,8 +7,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Gift, KeyRound, Lightbulb, LoaderCircle, Lock, Map as MapIcon, Sparkles } from "@/components/ui/icons";
 import { submitTreasureAnswer, type AnswerResult } from "@/app/private/actions";
 import { Confetti, type ConfettiHandle } from "@/components/animations/Confetti";
-import { AsciiScene } from "@/components/ascii/AsciiScene";
-import { Decode } from "@/components/ascii/Decode";
+import { MagicScene } from "@/components/magic/MagicScene";
+import { SpellText } from "@/components/magic/SpellText";
 import { Ornament } from "@/components/ui/Ornament";
 import { PlaceholderBadge } from "@/components/private/PlaceholderBadge";
 import { Polaroid } from "@/components/private/memories/Polaroid";
@@ -100,9 +100,9 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
     <div className="mx-auto max-w-3xl px-4 pt-12 sm:px-6 sm:pt-16">
       <Confetti ref={confetti} />
       <header className="text-center">
-        <AsciiScene name="diamond" className="mb-6 h-60 sm:h-80" />
+        <MagicScene name="wayfinder" className="mb-6 h-60 sm:h-80" />
         <p className="text-[0.7rem] font-semibold tracking-[0.06em] text-gold uppercase">Chapter V</p>
-        <h1 className="mt-4 font-serif text-5xl font-light text-ivory sm:text-6xl"><Decode>The Treasure Hunt</Decode></h1>
+        <h1 className="mt-4 font-serif text-4xl text-ivory sm:text-5xl"><SpellText>The Treasure Hunt</SpellText></h1>
         <Ornament className="mt-6" symbol="heart" />
         <p className="mx-auto mt-6 max-w-lg font-serif text-lg text-ivory/70 italic">
           Every clue is about us. Solve them all to unlock the last of your gifts.
@@ -127,7 +127,7 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
                 initial={{ scale: 0, rotate: -40 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.15 }}
-                className="mx-auto grid size-20 place-items-center bg-gold text-burgundy"
+                className="mx-auto grid size-20 place-items-center rounded-full bg-gold text-burgundy"
               >
                 <Sparkles className="size-9" />
               </motion.div>
@@ -160,8 +160,8 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
               className="relative"
             >
               <div className="sheet relative px-4 py-8 text-center sm:px-12">
-                <MapIcon className="mx-auto size-7 text-[#8f6c3c]" aria-hidden />
-                <p className="mt-3 text-[0.7rem] font-semibold tracking-[0.06em] text-[#8f6c3c] uppercase">
+                <MapIcon className="mx-auto size-7 text-[#855516]" aria-hidden />
+                <p className="mt-3 text-[0.7rem] font-semibold tracking-[0.06em] text-[#855516] uppercase">
                   Clue {state.current.stage} of {state.totalStages}
                 </p>
                 <h2 className="mt-2 font-script text-4xl text-rose-deep sm:text-5xl">{state.current.title}</h2>
@@ -174,11 +174,11 @@ export function TreasureHunt({ state }: { state: TreasureState }) {
                   <div className="mt-6">
                     <AnimatePresence mode="wait">
                       {showHint ? (
-                        <motion.p key="hint" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mx-auto max-w-md font-serif text-lg text-[#6e5230]">
+                        <motion.p key="hint" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mx-auto max-w-md font-serif text-lg text-[#5f3f12]">
                           <Lightbulb className="mr-1 inline size-4" aria-hidden /> {state.current.hint}
                         </motion.p>
                       ) : (
-                        <motion.button key="hint-btn" type="button" onClick={() => setShowHint(true)} className="inline-flex min-h-10 items-center gap-1.5 px-4 text-xs font-semibold tracking-[0.06em] text-[#8f6c3c] uppercase hover:bg-[#8f6c3c]/10">
+                        <motion.button key="hint-btn" type="button" onClick={() => setShowHint(true)} className="inline-flex min-h-10 items-center gap-1.5 px-4 text-xs font-semibold tracking-[0.06em] text-[#855516] uppercase hover:bg-[#855516]/10">
                           <Lightbulb className="size-3.5" aria-hidden /> Need a little hint?
                         </motion.button>
                       )}

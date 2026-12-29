@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft } from "@/components/ui/icons";
 import { requirePrivateSession } from "@/lib/auth/guards";
-import { FloatingPetals } from "@/components/animations/FloatingPetals";
-import { AsciiField } from "@/components/ascii/AsciiField";
+import { FloatingMotes } from "@/components/animations/FloatingMotes";
+import { EnchantedSky } from "@/components/magic/EnchantedSky";
 import { ChapterNav } from "@/components/private/ChapterNav";
 import { PreloadMusic } from "@/components/private/music/PreloadMusic";
 
@@ -13,8 +13,8 @@ export default async function ChapterLayout({ children }: { children: React.Reac
   return (
     <div className="relative isolate min-h-dvh overflow-x-clip bg-night text-ivory">
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-        <AsciiField tone="night" />
-        <FloatingPetals count={9} seed={23} />
+        <EnchantedSky />
+        <FloatingMotes count={9} seed={23} />
       </div>
       <PreloadMusic />
 
@@ -31,7 +31,9 @@ export default async function ChapterLayout({ children }: { children: React.Reac
         </div>
       </header>
 
-      <div className="relative pb-32">{children}</div>
+      <div className="relative pb-32">
+        {children}
+      </div>
     </div>
   );
 }

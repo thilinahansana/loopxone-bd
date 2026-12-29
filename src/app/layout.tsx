@@ -1,16 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono } from "next/font/google";
-import { Journey } from "@/components/ascii/Journey";
+import { Alegreya, Alegreya_Sans, Fondamento, Metamorphous } from "next/font/google";
+import { Portal } from "@/components/magic/Portal";
 import { MotionProvider } from "@/components/animations/MotionProvider";
 import "./globals.css";
 
-const mono = IBM_Plex_Mono({
-  variable: "--font-mono-face",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
+/** Carved titles, storybook text, small labels, and handwriting. */
+const display = Metamorphous({ variable: "--font-display-face", subsets: ["latin"], weight: "400", display: "swap" });
+const serif = Alegreya({ variable: "--font-serif-face", subsets: ["latin"], style: ["normal", "italic"], display: "swap" });
+const sans = Alegreya_Sans({ variable: "--font-sans-face", subsets: ["latin"], weight: ["400", "500", "700"], display: "swap" });
+const script = Fondamento({ variable: "--font-script-face", subsets: ["latin"], weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -18,11 +16,11 @@ export const metadata: Metadata = {
     default: "A World Made for My Love",
     template: "%s · A World Made for My Love",
   },
-  description: "Two little worlds. One very special person.",
+  description: "A lantern-lit world of small magics, made for one very special person.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#160e13",
+  themeColor: "#0a141f",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -30,10 +28,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={mono.variable} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable} ${script.variable}`} suppressHydrationWarning>
       <body className="theme-night min-h-dvh bg-night text-ivory antialiased">
         <MotionProvider>{children}</MotionProvider>
-        <Journey />
+        <Portal />
       </body>
     </html>
   );
